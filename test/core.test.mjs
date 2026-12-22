@@ -1,5 +1,5 @@
 // Oyun mantığı testleri: node --test test/
-import test from 'node:test'; import assert from 'node:assert/strict';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Game } from '../src/sim.js'; import * as D from '../src/data.js';
 
 const rich = g => { for (const k in g.res) g.res[k] = 999; };
@@ -69,6 +69,7 @@ test('takas geri alınabilir', () => {
 test('sonsuz modda canavarlar birlikte gelir', () => { assert.deepEqual([5, 10, 15, 20, 25, 30, 35].map(n => D.bosses(n).length), [1, 1, 1, 2, 2, 3, 2]); assert.deepEqual(D.bosses(7), []); });
 test('ikinci şans puanı beşte bir düşürür', () => { const g = new Game({ seed: 3 }); g.day = 11; const s = g.score(); g.retried = true; assert.ok(Math.abs(g.score() - s * .8) <= 1); });
 test('v0.2 kaydı açılır ve oynanır', () => {
+  const eski = Game.load(fs.readFileSync(new URL('./v02-gun13.json', import.meta.url), 'utf8')); if (eski.offer) eski.bless(eski.offer[0]); night(eski); assert.ok(eski.phase === 'over' || eski.day === 14); // gerçek bir v0.2 oyunu
   const g = new Game({ seed: 8 }), s = JSON.parse(g.save()); for (const k of ['base', 'daily', 'finds', 'found', 'guests', 'closed', 'more', 'retried']) delete s[k];
   const h = Game.load(JSON.stringify({ ...s, bag: [] })); placeAll(h); night(h); assert.equal(h.day, 2); assert.equal(h.hand.length, 3);
 });
