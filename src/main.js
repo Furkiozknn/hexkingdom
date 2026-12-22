@@ -184,7 +184,9 @@ const app = window.hexkingdom = {
     this.award(e);
   },
   bind() {
-    const c = $('#c'); let d = null; c.addEventListener('pointerdown', e => { const night = this.g.phase === 'night', film = night && !!this.w.shot; if (night) this.w.cut(); d = d || film ? { bad: 1 } : { x: e.clientX, y: e.clientY, b: e.button, t: performance.now() }; });
+    // Boş click dinleyicisi bilerek duruyor: Chrome, dokunuşun değdiği öğe tıklamaya yanıt vermiyorsa dokunuşu 16 piksele kadar yakındaki düğmeye yöneltir.
+    // O zaman üst çubuğun ya da kartların hemen yanındaki karoya dokunmak kart koymak yerine Yardım'ı açıyor ya da başka kartı seçiyordu.
+    const c = $('#c'); let d = null; c.addEventListener('click', () => {}); c.addEventListener('pointerdown', e => { const night = this.g.phase === 'night', film = night && !!this.w.shot; if (night) this.w.cut(); d = d || film ? { bad: 1 } : { x: e.clientX, y: e.clientY, b: e.button, t: performance.now() }; });
     c.addEventListener('pointermove', e => this.move(e)); addEventListener('pointercancel', () => { d = null; });
     addEventListener('pointerup', e => { const p = d; d = null; if (p && !p.bad && p.b === 0 && e.target === c && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 9 && performance.now() - p.t < 600) this.tap(e); });
     c.addEventListener('contextmenu', e => e.preventDefault());

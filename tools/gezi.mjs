@@ -63,4 +63,23 @@ const dallar = async () => { const X = await open(390, 844, { hasTouch: true, is
       T('gece sonu', () => { let t = 0; while (g.phase === 'night' && t < 400) { a.tick(.05); t += .05; } n++; }); T('pencereler', () => { a.ui.help(() => {}); a.ui.badges(() => {}); a.ui.modal(''); if (g.offer) a.ui.bless(); a.ui.modal(''); a.ui.end(true); a.ui.end(false, '{}'); a.ui.modal(''); n += 5; }); return { out, n }; }, [lang, sv]);
     nok += r.n; for (const m of r.out) ok(false, `[${lang}] ${m}`); } await p.waitForTimeout(300); await X.b.close(); };
 await dallar();
+// Düğmenin hemen yanındaki haritaya dokunuş haritada kalmalı: Chrome, değdiği öğe tıklamaya yanıt vermiyorsa dokunuşu yakındaki düğmeye yöneltir
+// (kart koymak yerine Yardım açılıyordu). Ardından sonsuz modda düşen kalenin bitiş yazısı.
+const kenar = async () => { const X = await open(320, 568, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), { p, step } = X; p.on('pageerror', e => { nbad++; console.log('  ! sayfa hatası: ' + String(e.message).slice(0, 160)); });
+  await p.evaluate(s => { const a = hexkingdom; a.use(a.g.constructor.load(s)); a.play(); a.ui.modal(''); a.g.offer = null; window.__pd = []; addEventListener('pointerdown', e => __pd.push(e.target.id || e.target.tagName), true); }, SAVE); await step(.5);
+  const pts = await p.evaluate(() => { const out = []; for (const e of document.querySelectorAll('#sys button, #nights, .card, #go, #redraw, #undo, .bld')) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2; for (const y of [r.bottom + 6, r.top - 6]) if (document.elementFromPoint(x, y)?.id === 'c') out.push([x, y, e.id || e.dataset.b || e.className]); } return out; });
+  for (const [x, y, n] of pts) { await p.evaluate(() => { __pd.length = 0; }); await p.touchscreen.tap(x, y); await step(.1); const t = await p.evaluate(() => { const a = hexkingdom, t = __pd.join(','); a.ui.modal(''); a.sel = a.tile = a.find = null; a.ui.info(); a.marks(); return t; }); ok(t === 'c', `"${n}" düğmesinin 6 piksel yanındaki haritaya dokunuş "${t}" öğesine gitti`); }
+  ok(pts.length >= 5, 'düğme kenarı denetimi için yeterli nokta bulunamadı: ' + pts.length);
+  for (const lang of ['tr', 'en']) for (const day of [16, 19]) { const t = await p.evaluate(([lang, day]) => { const a = hexkingdom; a.setLang(lang); a.g.won = true; a.g.day = day; a.ui.end(false, ''); const m = document.querySelector('#modal p').textContent; a.ui.modal(''); return m; }, [lang, day]); ok(/Zafer|victory/.test(t) && (day === 16 || t.includes('3')), `sonsuz mod bitiş yazısı [${lang}, gün ${day}]: ${t}`); }
+  await X.b.close(); };
+await kenar();
+// Ana menü, armağan ve bitiş pencereleri kaydırmadan ekrana sığmalı (yardım ve nişan listeleri uzun, onlar kayar).
+// Yatay tutulan telefonda bitiş penceresinin alt düğmesi ekran dışında kalıyordu.
+const sigar = async () => { for (const [w, h] of [[568, 320], [844, 390], [320, 568], [390, 844]]) { const X = await open(w, h, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), { p } = X; p.on('pageerror', e => { nbad++; console.log('  ! sayfa hatası: ' + String(e.message).slice(0, 160)); });
+    for (const lang of ['tr', 'en']) { const r = await p.evaluate(([s, lang]) => { const a = hexkingdom, m = document.querySelector('#modal'), out = [], M = n => out.push([n, m.scrollHeight, m.clientHeight]);
+        a.setLang(lang); a.toTitle(); M('ilk açılış başlığı'); a.use(a.g.constructor.load(s)); a.play(); a.save(); a.toTitle(); M('kayıtlı başlık'); a.use(a.g.constructor.load(s)); a.play(); a.ui.modal('');
+        a.g.offer = a.g.offers('armağan'); a.ui.bless(); M('armağan'); a.ui.modal(''); a.g.offer = null; document.body.className = 'over'; a.ui.end(true); M('zafer'); a.ui.end(false); M('yenilgi'); a.ui.end(false, '{}'); M('yenilgi ve ikinci şans');
+        a.g.won = true; a.g.day = 19; a.ui.end(false, '{}'); M('sonsuz modda yenilgi'); a.ui.modal(''); document.body.className = ''; localStorage.clear(); return out; }, [SAVE, lang]);
+      for (const [n, sh, ch] of r) ok(sh <= ch + 1, `[${w}x${h} ${lang}] ${n} ekrana sığmıyor: ${sh} piksel, ekran ${ch}`); } await X.b.close(); } };
+await sigar();
 console.log(nbad ? `${nbad} SORUN, ${nok} denetim geçti` : `sorun yok, ${nok} denetim geçti`); process.exit(nbad ? 1 : 0);
