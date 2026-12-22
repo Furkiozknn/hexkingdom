@@ -5,7 +5,7 @@ Tek `index.html` (4,5 MB), three.js + esbuild. Gündüz ada kur, gece kaleyi sav
 ## Testler
 - `npm test` (17 test): kart, komşuluk, kayıt, gece, buluntular, günün adası, ikinci şans, v0.2 kaydının açılması.
 - `npm run dokun`: bir oyunu yalnızca gerçek dokunuşlarla oynayan bot (kart, bina, kale, yıldırım, bayrak, armağan, onarım, ikinci şans, sonsuz mod, ana menü ve devam). Son ölçüm: 390x844 Kolay Türkçe 18. güne kadar 406 dokunuş, 844x390 Normal İngilizce 358 dokunuş, sorun yok. Bu bot, kule seçilince çıkan hatayı buldu.
-- `npm run gezi`: botun kullanmadığı düğmeler ve kısayollar, dikey telefon, yatay telefon ve masaüstünde (dil, hız, ses, kart geri alma, yeniden çekme, 1 2 3 Esc Boşluk F M H Ctrl+Z, pazar takası, mühür, yıkma ve geri alınmaları, günün adası, paylaş, ana menü, devam). Son ölçüm: 99 denetim, sorun yok.
+- `npm run gezi`: botun kullanmadığı düğmeler ve kısayollar, dikey telefon, yatay telefon ve masaüstünde (dil, hız, ses, kart geri alma, yeniden çekme, 1 2 3 Esc Boşluk F M H Ctrl+Z, pazar takası, mühür, yıkma ve geri alınmaları, günün adası, paylaş, ana menü, devam). Ardından arayüzün bütün dallarını dolaşır: her bina seçimi, her karo ve buluntu bilgisi, gündüz, gece, yıkık ve mühürlü hâller, iki dilde. Son ölçüm: 921 denetim, sorun yok.
 - Sağlamlık: bozuk ya da tanınmayan kayıt, ses, zorluk, en iyi skor, nişan, günün adası ve dil değerleriyle (8 durum) oyun açılıyor ve bir gece oynanıyor. `npm run dokun` açılışta bunu da dener.
 - Canavar sahnesi: sahne sürerken dokunuş yalnızca sahneyi keser; aynı dokunuş yıldırım ya da bayrak sayılmaz, gece düğmeleri sahne boyunca dokunulmaz.
 - `npm run denge`: normal malzemeyle oynayan bot oyuncular. Son ölçüm (40'ar oyun, kazanma):

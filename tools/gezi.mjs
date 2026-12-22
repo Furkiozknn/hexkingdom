@@ -51,4 +51,16 @@ const run = async (w, h, touch) => { const X = await open(w, h, touch ? { hasTou
   await tap('#cont', 'devam et'); await step(.6); ok(await E(() => hexkingdom.g.day === 12 && !hexkingdom.g.daily), 'asıl oyun kaldığı yerden açılmadı');
   await X.b.close(); };
 await run(390, 844, true); await run(1280, 720, false); await run(844, 390, true);
+// Arayüz dalları: her bina seçimi, her karo ve buluntu türünün bilgi kutusu, gündüz, gece, yıkık ve mühürlü hâller, iki dilde.
+// v0.2'deki kule hatası böyle bir daldaydı: yalnızca tepe boşken ve saldırı binası seçilince çalışan bir satır.
+const dallar = async () => { const X = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), { p } = X; p.on('pageerror', e => { nbad++; console.log('  ! sayfa hatası: ' + String(e.message).slice(0, 160)); });
+  for (const lang of ['tr', 'en']) for (const sv of [null, SAVE, fs.readFileSync(R + '/test/v02-gun13.json', 'utf8')]) { const r = await p.evaluate(([lang, sv]) => { const a = hexkingdom, out = [], T = (what, f) => { try { f(); } catch (e) { out.push(what + ': ' + String(e.message).slice(0, 120)); } }; let n = 0; a.setLang(lang); if (sv) { a.use(a.g.constructor.load(sv)); a.play(); } else a.start('easy'); a.ui.modal(''); const g = a.g; g.offer = null;
+      for (const b of document.querySelectorAll('.bld')) T('bina seç ' + b.dataset.b, () => { a.select('b', b.dataset.b); n++; if (a.sel) a.select('b', b.dataset.b); }); for (let i = 0; i < 3; i++) T('kart seç ' + i, () => { a.select('c', i); n++; a.select('c', i); });
+      const info = tag => { for (const t of g.tiles.values()) T(`${tag} bilgi ${t.type}/${t.b?.type || '-'}`, () => { a.sel = null; a.find = null; a.tile = t; a.ui.info(); a.marks(); n++; }); for (const f of g.finds) T(`${tag} buluntu ${f.kind}`, () => { a.tile = null; a.find = f; a.ui.info(); a.marks(); n++; }); a.tile = a.find = null; };
+      info('gündüz'); const some = [...g.tiles.values()].filter(t => t.b).slice(0, 4), gr = g.graves().length > 1 && g.graves()[0]; some.forEach(t => { t.b.ruin = true; }); if (gr) gr.sealed = true; info('yıkık'); some.forEach(t => { t.b.ruin = false; }); if (gr) gr.sealed = false;
+      for (const k of ['raft', 'camp', 'altar']) T('buluntu türü ' + k, () => { const o = g.openSlots()[0]; a.tile = null; a.find = { kind: k, q: o.q, r: o.r, x: o.x, z: o.z, left: 2 }; a.ui.info(); n++; a.find = null; });
+      T('gece', () => { a.night(); for (let t = 0; t < 6; t += .05) a.tick(.05); }); info('gece'); T('büyüler', () => { a.select('s', 'bolt'); a.select('s', 'flag'); a.select('s', 'flag'); n += 3; });
+      T('gece sonu', () => { let t = 0; while (g.phase === 'night' && t < 400) { a.tick(.05); t += .05; } n++; }); T('pencereler', () => { a.ui.help(() => {}); a.ui.badges(() => {}); a.ui.modal(''); if (g.offer) a.ui.bless(); a.ui.modal(''); a.ui.end(true); a.ui.end(false, '{}'); a.ui.modal(''); n += 5; }); return { out, n }; }, [lang, sv]);
+    nok += r.n; for (const m of r.out) ok(false, `[${lang}] ${m}`); } await p.waitForTimeout(300); await X.b.close(); };
+await dallar();
 console.log(nbad ? `${nbad} SORUN, ${nok} denetim geçti` : `sorun yok, ${nok} denetim geçti`); process.exit(nbad ? 1 : 0);
