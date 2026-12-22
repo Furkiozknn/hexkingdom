@@ -66,6 +66,8 @@ Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında
 - `v0.1.0`: ilk oynanabilir sürüm (yayımlanmadı).
 - `v0.2.0`: ilk yayın. Zorluk yeniden ayarlandı, kale geliştirme, zırhlı iskelet, kanlı ay geceleri, İngilizce,
   üç kademeli ses, en iyi skor ve sonucu kopyalama, yatay telefon düzeni, daha az çizim yükü.
+- `v0.2.1`: okçu kulesi, mancınık ya da büyücü kulesi seçilince adada boş tepe varsa oyun hata veriyordu; uygun
+  yerler parlamıyor, kule tepeye konamıyordu. Düzeltildi.
 
 ## Lisans
 

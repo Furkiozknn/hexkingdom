@@ -69,8 +69,8 @@ const app = window.hexkingdom = {
   after(deal) { this.ui.refresh(deal); this.ui.info(); this.marks(); this.guide(); },
   marks() {
     $('#info').classList.toggle('c', this.sel?.k === 'c'); $('#info').classList.toggle('mini', !!this.sel);
-    const g = this.g, W = this.w, L = $('#labels'); this.valid = new Map(); this.labels = []; L.innerHTML = ''; W.hover.visible = W.reach.visible = false;
-    const add = (p, y, h) => { this.valid.set(key(p.q, p.r), p); if (h) { const el = document.createElement('div'); el.innerHTML = h; L.append(el); this.labels.push({ el, x: p.x, y: y + .25, z: p.z }); } };
+    const g = this.g, W = this.w, box = $('#labels'); this.valid = new Map(); this.labels = []; box.innerHTML = ''; W.hover.visible = W.reach.visible = false;
+    const add = (p, y, h) => { this.valid.set(key(p.q, p.r), p); if (h) { const el = document.createElement('div'); el.innerHTML = h; box.append(el); this.labels.push({ el, x: p.x, y: y + .25, z: p.z }); } };
     if (this.sel?.k === 'c') { const ty = g.hand[this.sel.v].type; for (const p of g.openSlots()) { const r = g.tileReward(ty, p.q, p.r); p.y = -.1; add(p, 0, r.match || r.closed ? resTxt(r.res) : ''); } W.marks([...this.valid.values()], '#fff3c4'); }
     else if (this.sel?.k === 'b') { const b = D.BUILD[this.sel.v]; for (const t of g.tiles.values()) if (!g.check(this.sel.v, t)) { const n = g.count(t); add({ q: t.q, r: t.r, x: t.x, z: t.z, y: t.type === 'hill' ? .45 : .07, tile: t }, t.type === 'hill' ? .5 : 0, b.prod ? resTxt(g.yields(this.sel.v, t)) : b.troop ? `${b.troop.count(n)} ${ico('pop')}` : b.atk && t.type === 'hill' ? L('uzun menzil', 'long range') : ''); } W.marks([...this.valid.values()], g.afford(g.cost(this.sel.v)) ? '#a5ff6a' : '#ff9a6a'); }
     else W.marks([], '#fff');
