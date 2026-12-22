@@ -59,8 +59,9 @@ npm run build
 npm test
 ```
 
-`npm run dokun` bir oyunu baştan sona yalnızca dokunuşlarla oynar ve işe yaramayan dokunuşu ya da sayfa hatasını bildirir
-(Chrome gerekir; yolu `CHROME` ortam değişkeniyle verilebilir).
+`npm run dokun` bir oyunu baştan sona yalnızca dokunuşlarla oynar ve işe yaramayan dokunuşu ya da sayfa hatasını bildirir.
+`npm run gezi` geri kalan düğmeleri ve klavye kısayollarını dener (dil, hız, ses, geri al, takas, mühür, günün adası, paylaş).
+İkisi de Chrome ister; yolu `CHROME` ortam değişkeniyle verilebilir.
 
 ## Yapı
 
