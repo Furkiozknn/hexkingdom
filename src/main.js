@@ -16,7 +16,8 @@ const HOME = 'https://furkiozknn.github.io/hexkingdom/';
 const mem = {}, disk = { get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { mem[k] = v || null; } } };
 // Günün adası ayrı bir kayıtta durur, süren oyunun üstüne yazmaz
 const slot = d => d ? 'hexkingdom.save.daily' : 'hexkingdom.save.v1', store = { get: d => disk.get(slot(d)), set: (v, d) => disk.set(slot(d), v) };
-const LS = { get(k, d) { try { return JSON.parse(disk.get('hexkingdom.' + k)) ?? d; } catch { return d; } }, set(k, v) { disk.set('hexkingdom.' + k, JSON.stringify(v)); } };
+// Beklenen türde olmayan (elle bozulmuş, eski sürümden kalmış) ayar yok sayılır
+const kind = v => Array.isArray(v) ? 'array' : typeof v, LS = { get(k, d) { try { const v = JSON.parse(disk.get('hexkingdom.' + k)) ?? d; return d === undefined || kind(v) === kind(d) ? v : d; } catch { return d; } }, set(k, v) { disk.set('hexkingdom.' + k, JSON.stringify(v)); } };
 const app = window.hexkingdom = {
   sel: null, tile: null, speed: 1, paused: false, muted: false,
   best() { return LS.get('best', {}); },
@@ -26,7 +27,7 @@ const app = window.hexkingdom = {
   },
   /** Günün adası: tarih herkes için aynı kartları, düşmanları ve buluntuları verir. */
   today() { const d = new Date(), id = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'), b = LS.get('daily', {}); let run = 0; try { const s = JSON.parse(store.get(1)); if (s?.daily === id) run = s.day; } catch { /* bozuk kayıt */ } return { id, seed: Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * 7919, name: d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' }), best: b.day === id ? b.score : 0, run }; },
-  lastDiff() { const b = this.best(); return LS.get('diff', Object.keys(b).length ? 'normal' : 'easy'); }, // ilk kez oynayan kolaydan başlar
+  lastDiff() { const b = this.best(), d = LS.get('diff', Object.keys(b).length ? 'normal' : 'easy'); return D.DIFF[d] ? d : 'easy'; }, // ilk kez oynayan kolaydan başlar
   badges() { return LS.get('badges', []); },
   award(e) { // Yeni kazanılan nişanlar ekranın üstünde görünür
     if (document.body.className === 'menu') return; const have = this.badges(), add = Object.keys(D.BADGES).filter(k => !have.includes(k) && D.BADGES[k].test(this.g, e)); if (!add.length) return;
@@ -45,7 +46,7 @@ const app = window.hexkingdom = {
     this.last = performance.now(); if (!this.manual) { W.half = true; requestAnimationFrame(t => this.frame(t)); }
   },
   use(g) { this.g = g; g.emit = e => this.on(e); this.actors.clear(); this.fx.shots.forEach(v => this.w.scene.remove(v.o)); this.fx.shots.clear(); this.sel = this.tile = this.find = this.boss = null; $('#bossbar').hidden = true; this.w.cut(); this.w.moon = false; this.w.lit = false; this.w.views.forEach(v => { v.sig = ''; }); this.w.sync(g); this.w.setNight(false); setMood(false); this.marks(); },
-  toTitle() { let s = store.get(), d = 0; try { d = s && JSON.parse(s).day; } catch { store.set(''); } document.body.className = 'menu'; $('#banner').classList.remove('show'); this.use(d ? Game.load(s) : this.demo()); this.ui.title(d); this.view(); },
+  toTitle() { let s = store.get(), d = 0, g = null; try { d = s && JSON.parse(s).day; } catch { store.set(''); } if (d) try { g = Game.load(s); } catch { d = 0; } document.body.className = 'menu'; $('#banner').classList.remove('show'); this.use(g || this.demo()); this.ui.title(d); this.view(); },
   demo() { const g = new Game({ seed: 7 }); for (let k = 0; k < 7; k++) { for (let i = 0; i < 3; i++) { const s = g.openSlots().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)); g.place(i, s[0].q, s[0].r); } g.draw(); } g.gain({ wood: 400, stone: 400, food: 400, gold: 400 }); for (const id of ['lumber', 'mine', 'watermill', 'home', 'wizard', 'barracks', 'tower', 'windmill', 'catapult', 'market', 'home', 'church']) { const t = [...g.tiles.values()].find(t => !g.check(id, t)); if (t) g.build(id, t); } return g; },
   /** Arayüzün örtmediği ekran alanı. Kamera adayı buranın ortasına alır. */
   area() {
@@ -119,7 +120,7 @@ const app = window.hexkingdom = {
     const M = this.gm ||= Object.assign(A.mats.hexagons.clone(), { transparent: true, opacity: .72 }); g.traverse(o => { if (o.isMesh) { o.material = M; o.castShadow = false; } }); g.position.set(v.x, n ? (v.tile.type === 'hill' ? .4 : 0) : -.12, v.z); W.scene.add(g); this.gh = g;
   },
   tap(e) {
-    if (document.body.className === 'menu' || document.body.className === 'over') return; if (this.sel?.k === 's') { const p = this.w.pickPoint(e), g = this.g; if (this.sel.v === 'bolt') { if (!g.bolt(p.x, p.z)) return this.ui.hint(L('Yıldırım henüz hazır değil', 'Lightning is still charging'), true); } else if (!g.rally(p.x, p.z)) return this.ui.hint(L('Bayrak adadaki bir yere dikilir', 'Plant the flag on the island'), true); this.sel = null; return this.spells(); }
+    if (document.body.className === 'menu' || document.body.className === 'over') return; if (this.sel?.k === 's') { const p = this.w.pickPoint(e), g = this.g; if (this.sel.v === 'bolt') { if (!g.bolt(p.x, p.z)) return this.ui.hint(L('Yıldırım henüz hazır değil', 'Lightning is still charging'), true); } else if (!g.rally(p.x, p.z)) return this.ui.hint(L('Bayrak adada, dağ olmayan bir yere dikilir', 'Plant the flag on the island, not on a mountain'), true); this.sel = null; return this.spells(); }
     const h = this.w.pickHex(e); if (!h) return; const g = this.g, k = key(h.q, h.r), v = this.valid.get(k);
     if (this.sel && v) {
       if (this.sel.k === 'c') { const i = this.sel.v; this.sel = null; this.ghost(null); g.place(i, h.q, h.r); const nx = g.hand.findIndex(c => !c.used); if (nx >= 0 && g.day > 1) this.sel = { k: 'c', v: nx }; }
@@ -134,7 +135,7 @@ const app = window.hexkingdom = {
   night() { const g = this.g; if (g.phase !== 'day' || document.body.className) return; if (g.offer) return this.ui.bless(); this.sel = this.tile = this.find = null; this.ghost(null); g.startNight(); },
   setSpeed() { this.speed = this.speed % 3 + 1; $('#speed').textContent = this.speed + '×'; },
   mute() { this.setVol((this.vol + 2) % 3); },
-  setVol(v) { this.vol = v; LS.set('vol', v); setMuted([0, .3, .8][v]); $('#mute').innerHTML = ico(['mute', 'low', 'snd'][v]); },
+  setVol(v) { if (![0, 1, 2].includes(v)) v = 2; this.vol = v; LS.set('vol', v); setMuted([0, .3, .8][v]); $('#mute').innerHTML = ico(['mute', 'low', 'snd'][v]); },
   fit() { this.view(15); },
   guide() {
     const g = this.g; let h = ''; if (g.phase === 'day' && document.body.className === '') {
@@ -183,7 +184,7 @@ const app = window.hexkingdom = {
     this.award(e);
   },
   bind() {
-    const c = $('#c'); let d = null; c.addEventListener('pointerdown', e => { if (this.g.phase === 'night') this.w.cut(); d = d ? { bad: 1 } : { x: e.clientX, y: e.clientY, b: e.button, t: performance.now() }; });
+    const c = $('#c'); let d = null; c.addEventListener('pointerdown', e => { const night = this.g.phase === 'night', film = night && !!this.w.shot; if (night) this.w.cut(); d = d || film ? { bad: 1 } : { x: e.clientX, y: e.clientY, b: e.button, t: performance.now() }; });
     c.addEventListener('pointermove', e => this.move(e)); addEventListener('pointercancel', () => { d = null; });
     addEventListener('pointerup', e => { const p = d; d = null; if (p && !p.bad && p.b === 0 && e.target === c && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 9 && performance.now() - p.t < 600) this.tap(e); });
     c.addEventListener('contextmenu', e => e.preventDefault());

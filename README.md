@@ -85,6 +85,8 @@ Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında
   Telefonda nişan bildirimleri başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan
   kart kalkık kalmıyor.
   Kule seçilince adada boş tepe varsa çıkan hata giderildi (v0.2'de de vardı): uygun yerler parlıyor, kule tepeye konuyor.
+  Bozuk kayıt ya da ayar oyunun açılmasını engellemiyor. Canavar sahnesi sırasında dokunmak yalnızca sahneyi kesiyor.
+  Canavar gecesinde "Kale saldırı altında" uyarısı canavarın adını örtmüyor.
 
 ## Lisans
 
