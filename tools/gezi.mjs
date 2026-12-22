@@ -82,4 +82,19 @@ const sigar = async () => { for (const [w, h] of [[568, 320], [844, 390], [320, 
         a.g.won = true; a.g.day = 19; a.ui.end(false, '{}'); M('sonsuz modda yenilgi'); a.ui.modal(''); document.body.className = ''; localStorage.clear(); return out; }, [SAVE, lang]);
       for (const [n, sh, ch] of r) ok(sh <= ch + 1, `[${w}x${h} ${lang}] ${n} ekrana sığmıyor: ${sh} piksel, ekran ${ch}`); } await X.b.close(); } };
 await sigar();
+// Gerçek tabletten (Galaxy Tab A7) gelen sonuçların denetimi: yavaş cihaz ulaştığı görüntü kademesini hatırlar,
+// kayan bina çubuğunun kesilen kenarı solar, geniş ekranda yardım kaydırmadan sığar.
+const tablet = async () => { let X = await open(800, 1333, { hasTouch: true, isMobile: true, deviceScaleFactor: 1.5 }), { p, step } = X; p.on('pageerror', e => { nbad++; console.log('  ! sayfa hatası: ' + String(e.message).slice(0, 160)); });
+  const boot = async v => { await p.evaluate(v => { localStorage.clear(); if (v) localStorage.setItem('hexkingdom.q', v); }, v); await p.reload(); await p.waitForFunction(() => window.hexkingdom?.last, null, { timeout: 90000 }); await p.waitForTimeout(500); return p.evaluate(() => { const w = hexkingdom.w; hexkingdom.tick(.05); w.render(); return { q: w.q || 0, pr: w.r.getPixelRatio() }; }); };
+  let r = await boot(null); ok(r.q === 0 && r.pr === 1.5, 'kayıt yokken tam ayrıntıyla açılmalı: ' + JSON.stringify(r));
+  r = await boot(JSON.stringify({ q: 2, t: Date.now() })); ok(r.q === 2 && r.pr === 1, 'kayıtlı 2. kademe açılışta uygulanmalı: ' + JSON.stringify(r));
+  r = await boot(JSON.stringify({ q: 3, t: Date.now() - 15 * 864e5 })); ok(r.q === 0, 'iki haftadan eski kademe unutulmalı: ' + JSON.stringify(r));
+  for (const bad of ['"x"', '{"q":9,"t":1}', '{"q":"2"}', '{bozuk']) { r = await boot(bad); ok(r.q === 0, `bozuk kademe kaydı (${bad}) yok sayılmalı: ` + JSON.stringify(r)); }
+  r = await p.evaluate(() => { const a = hexkingdom, raf = window.requestAnimationFrame; let t = performance.now(); window.requestAnimationFrame = () => 0; for (let i = 0; i < 400; i++) { t += 50; a.frame(t); } window.requestAnimationFrame = raf; a.w.render(); return { q: a.w.q, pr: a.w.r.getPixelRatio(), stored: localStorage.getItem('hexkingdom.q') }; });
+  ok(r.q === 3 && r.pr === .75 && /"q":3/.test(r.stored || ''), 'sürekli yavaş karelerde kademe 3\'e inip kaydedilmeli: ' + JSON.stringify(r));
+  await p.evaluate(s => { localStorage.clear(); const a = hexkingdom; a.use(a.g.constructor.load(s)); a.play(); a.ui.modal(''); a.g.offer = null; a.ui.refresh(); }, SAVE); await step(.3);
+  const cls = () => p.evaluate(() => document.querySelector('#builds').className); ok(await cls() === 's1', 'dikey tablette bina çubuğunun sağ kenarı solmalı (s1): "' + await cls() + '"');
+  await p.evaluate(() => { document.querySelector('#builds').scrollLeft = 9999; }); await p.waitForTimeout(200); ok(await cls() === 's0', 'sona kaydırınca yalnız sol kenar solmalı (s0): "' + await cls() + '"'); await X.b.close();
+  for (const [w, h] of [[1333, 800], [1280, 720], [1366, 650]]) { X = await open(w, h, {}); for (const lang of ['tr', 'en']) { const m = await X.p.evaluate(lang => { const a = hexkingdom; a.setLang(lang); a.start('easy'); a.ui.modal(''); a.ui.help(); const m = document.querySelector('#modal'); return [m.scrollHeight, m.clientHeight]; }, lang); ok(m[0] <= m[1] + 1, `[${w}x${h} ${lang}] yardım penceresi ekrana sığmıyor: ${m[0]} piksel, ekran ${m[1]}`); } await X.b.close(); } };
+await tablet();
 console.log(nbad ? `${nbad} SORUN, ${nok} denetim geçti` : `sorun yok, ${nok} denetim geçti`); process.exit(nbad ? 1 : 0);

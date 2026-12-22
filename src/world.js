@@ -27,15 +27,20 @@ export class World {
     this.sea = new Map(); this.makeSea(); this.makeOverlay();
     this.clouds = []; this.resize(); addEventListener('resize', () => this.resize());
   }
-  resize() { const w = innerWidth, h = innerHeight, m = Math.min(devicePixelRatio || 1, [2, 1.4, 1][this.q || 0]); this.r.setPixelRatio(m); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 50 : 36; this.cam.updateProjectionMatrix(); }
+  resize() { const w = innerWidth, h = innerHeight, m = Math.min(devicePixelRatio || 1, [2, 1.4, 1, .75][this.q || 0]); this.r.setPixelRatio(m); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 50 : 36; this.cam.updateProjectionMatrix(); }
 
   makeSea() {
     this.seaU = { t: { value: 0 }, a: { value: DAY.sea.clone() }, b: { value: DAY.deep.clone() }, s: { value: DAY.foam.clone() }, fogColor: { value: this.scene.fog.color }, k: { value: 0 } };
-    const m = new THREE.ShaderMaterial({ uniforms: this.seaU, vertexShader: 'varying vec3 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    const m = this.seaM = new THREE.ShaderMaterial({ defines: { Q: 0 }, uniforms: this.seaU, vertexShader: 'varying vec3 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
       fragmentShader: `varying vec3 p;uniform float t,k;uniform vec3 a,b,s,fogColor;
       vec2 h2(vec2 q){q=vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3)));return fract(sin(q)*43758.5453);}
       float vor(vec2 x){vec2 n=floor(x),f=fract(x);float d=8.,e=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),o=h2(n+g);o=.5+.42*sin(t*.55+6.28*o);float r=length(g+o-f);if(r<d){e=d;d=r;}else if(r<e)e=r;}return e-d;}
-      void main(){float w=sin(p.x*.16+t*.25)*sin(p.z*.13-t*.2)*.5+.5;vec3 c=mix(b,a,w);vec2 q=p.xz+vec2(sin(p.z*.7+t*.5),cos(p.x*.6+t*.4))*.28;float v=vor(q*.62+vec2(t*.05,0.));float v2=vor(q*.23-vec2(0.,t*.03));float D=length(p.xz-cameraPosition.xz);
+      void main(){float w=sin(p.x*.16+t*.25)*sin(p.z*.13-t*.2)*.5+.5;vec3 c=mix(b,a,w);vec2 q=p.xz+vec2(sin(p.z*.7+t*.5),cos(p.x*.6+t*.4))*.28;float v=vor(q*.62+vec2(t*.05,0.));float D=length(p.xz-cameraPosition.xz);
+      #if Q < 2
+      float v2=vor(q*.23-vec2(0.,t*.03));
+      #else
+      float v2=.22; // zayıf ekran kartında ikinci desen atlanır: deniz her pikselde hesaplanır, ilk günlerde ekranın tamamıdır
+      #endif
       c=mix(c,a*1.16,smoothstep(.0,.5,v2)*.35);c=mix(c,s,(1.-smoothstep(.0,.07,v))*(.05+.17*smoothstep(.45,.8,w))*(1.-.6*k)*(1.-smoothstep(18.,46.,D)));c=mix(c,fogColor,smoothstep(40.,105.,distance(p,cameraPosition)));gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
       }` });
@@ -207,9 +212,11 @@ export class World {
     this.anims.push({ g: b, t: 0, d: 1.7, f: (o, e) => { const q = e * e; o.position.set(Math.sin(e * 60) * .05 * (1 - e), -1.9 * q, Math.cos(e * 47) * .05 * (1 - e)); o.rotation.z = .22 * q; o.rotation.x = .1 * q; r.scale.setScalar(Math.max(.01, 1.7 * Math.max(0, e - .45) / .55)); o.visible = e < 1; if (e >= 1) { v.sig = ''; o.scale.setScalar(s); } } });
   }
   /** Takılan cihazda ayrıntı kademe kademe iner. */
-  lower() { this.q = (this.q || 0) + 1; const s = this.sun.shadow; if (this.q === 1) { s.mapSize.set(1024, 1024); s.map?.dispose(); s.map = null; } this.resize(); }
+  lower() { if (!(this.q > 2)) this.setQ((this.q || 0) + 1); }
+  /** 0 tam ayrıntı; 1 ve 2'de çözünürlük ve gölge dokusu küçülür, 2'den sonra deniz sadeleşir; 3'te çizim ekrandan küçük yapılır, gölgeler dört karede bir yenilenir. */
+  setQ(q) { this.q = q; const s = this.sun.shadow, n = [2048, 1024, 1024, 512][q]; if (s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } this.seaM.defines.Q = q; this.seaM.needsUpdate = true; this.resize(); }
   render() { // Gölgeler iki karede bir yenilenir; çizimin yarısı gölge geçişidir
-    const s = this.r.shadowMap; s.autoUpdate = !this.half; if (this.half && (this.odd = !this.odd)) s.needsUpdate = true; this.r.render(this.scene, this.cam);
+    const s = this.r.shadowMap; s.autoUpdate = !this.half; this.fr = (this.fr || 0) + 1; if (this.half && this.fr % (this.q > 2 ? 4 : 2) === 0) s.needsUpdate = true; this.r.render(this.scene, this.cam);
   }
 
   // Kartlardaki ve inşa listesindeki resimler: gerçek modellerin küçük render'ları

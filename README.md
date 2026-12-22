@@ -73,7 +73,7 @@ npm test
 
 ## Bilinen eksikler
 
-Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında 1. günde 56, 13. gecede 43-47 kare/sn ölçüldü.
+Prototip. Gerçek cihazda yalnızca bir tablette (Galaxy Tab A7) ilk gün denendi, gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında 1. günde 56, 13. gecede 43-47 kare/sn ölçüldü.
 
 ## Sürüm
 

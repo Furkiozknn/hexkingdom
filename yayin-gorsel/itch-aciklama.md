@@ -49,7 +49,7 @@ Draw three land cards each day, grow your island and place buildings next to the
 - Yeni müzik: gündüz ut ve kaval, gece davul. Müziğin tamamı oyunun içinde kodla üretilir.
 - Gece pencereler yanar, canavar gelirken kamera ona döner, kale düşerse yıkılır.
 - Düzeltme: kule seçildiğinde uygun yerler her zaman parlıyor ve kule tepeye konabiliyor.
-- Telefon: bildirimler artık başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan kart kalkık kalmıyor, düğmelerin hemen yanındaki karolara dokunulabiliyor, yatay ekranda menüler kaydırmadan sığıyor.
+- Telefon: bildirimler artık başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan kart kalkık kalmıyor, düğmelerin hemen yanındaki karolara dokunulabiliyor, yatay ekranda menüler kaydırmadan sığıyor, yavaş cihaz görüntü ayarını hatırlıyor, kayan bina çubuğunun devamı belli oluyor.
 
 **Set sail: v0.3**
 
@@ -58,7 +58,7 @@ Draw three land cards each day, grow your island and place buildings next to the
 - New music, all generated in code: oud and flute by day, drums by night.
 - Lit windows at night, a camera cut when a monster arrives, a castle that crumbles when it falls.
 - Fix: valid spots always light up when you pick a tower, and towers can be placed on hills again.
-- Phones: toasts no longer cover titles, help explains touch gestures, tapped cards no longer stay lifted, tiles right next to buttons can be tapped, and menus fit in landscape without scrolling.
+- Phones: toasts no longer cover titles, help explains touch gestures, tapped cards no longer stay lifted, tiles right next to buttons can be tapped, menus fit in landscape without scrolling, slow devices remember their graphics level, and the building bar shows when it scrolls.
 
 ---
 

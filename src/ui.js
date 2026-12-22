@@ -20,6 +20,9 @@ export class UI {
     this.app = app; this.words();
     $('#builds').addEventListener('click', e => { const b = e.target.closest('.bld'); if (b) app.select('b', b.dataset.b); });
     $('#builds').addEventListener('wheel', e => { $('#builds').scrollLeft += e.deltaY; }, { passive: true });
+    // Bina çubuğu kayıyorsa kesilen kenarı solar: kaydırma çubuğu gizli olduğu için devamı olduğu başka türlü anlaşılmıyor.
+    const bl = $('#builds'); this.edges = () => { const hor = bl.scrollWidth > bl.clientWidth + 2, max = hor ? bl.scrollWidth - bl.clientWidth : bl.scrollHeight - bl.clientHeight, at = hor ? bl.scrollLeft : bl.scrollTop; bl.classList.toggle('s0', at > 4); bl.classList.toggle('s1', at < max - 4); };
+    bl.addEventListener('scroll', this.edges, { passive: true }); addEventListener('resize', this.edges);
     $('#hand').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) app.select('c', +c.dataset.i); });
     $('#go').onclick = () => app.night(); $('#redraw').onclick = () => app.redraw(); $('#undo').onclick = () => app.undo(); $('#bolt').onclick = () => app.select('s', 'bolt'); $('#flag').onclick = () => app.select('s', 'flag'); $('#speed').onclick = () => app.setSpeed(); $('#mute').onclick = () => app.mute(); $('#help').onclick = () => this.help();
     $('#info').addEventListener('click', e => { const b = e.target.closest('button'); if (b) app.act(b.dataset.a, b.dataset.r); });
@@ -32,7 +35,7 @@ export class UI {
   }
   thumbs(t) { this.th = t; document.querySelectorAll('.bld').forEach(b => { b.firstChild.src = t[b.dataset.b]; }); }
   refresh(deal) {
-    const g = this.app.g, inc = g.income(), ro = g.roster(), old = this.old || {};
+    this.edges(); const g = this.app.g, inc = g.income(), ro = g.roster(), old = this.old || {};
     const cells = Object.keys(D.RES).map(k => [k, g.res[k], g.phase === 'day' ? `+${inc[k]}${L('/gün', '/day')}` : D.RES[k]]); cells.push(['pop', `${ro.list.length}/${ro.cap}`, L('asker', 'army')], ['keep', Math.ceil(g.keepHp), L('kale', 'castle')]);
     const h = cells.map(([k, v, s]) => `<div class="${old[k] !== undefined && old[k] !== v ? 'bump' : ''}" title="${D.RES[k] || s}">${ico(k)}<b>${v}</b><small>${s}</small></div>`).join('');
     if (this.resH !== h) { this.resH = h; $('#res').innerHTML = h; } this.old = Object.fromEntries(cells);
@@ -97,7 +100,7 @@ export class UI {
       '<b>Soldiers</b> come from barracks and archery ranges and need houses. Each eats 1 food a night; hungry soldiers fight at half strength.', '<b>By night</b> skeletons walk from the graveyards to your castle. They go around mountains and slow down in rivers and forests, so your land shapes their road.',
       '<b>Night magic:</b> pick Lightning and tap a crowd. Rally calls your soldiers to any spot.', 'Tap the <b>castle</b> to upgrade it, or a <b>graveyard</b> to seal it; one graveyard always stays open.', 'Grow your island towards rafts, castaways and altars <b>at sea</b>; placing a tile on them earns the reward. They leave after a few days.', `<b>On nights 5, 10 and 15</b> a huge monster comes. The blood moon on nights 8 and 13 makes the dead faster, and the morning after brings +${D.MOON.gold} gold.`,
     ]);
-    this.modal(`<div class="box"><h2>${L('Nasıl oynanır', 'How to play')}</h2><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul><p>${matchMedia('(pointer:coarse)').matches ? L('Tek parmakla sürükle: gez. İki parmak: döndür ve yakınlaş. Üstteki düğmeler: adayı ortala, hız, ses.', 'Drag with one finger: move. Two fingers: rotate and zoom. Top buttons: centre the island, speed, sound.') : L('Sürükle: gez. Sağ tuş veya iki parmak: döndür ve yakınlaş. Tekerlek: yakınlaş. Boşluk: geceyi başlat. Ctrl+Z: geri al. H: adayı ortala. F: hız. Esc: vazgeç.', 'Drag: move. Right button or two fingers: rotate and zoom. Wheel: zoom. Space: start night. Ctrl+Z: undo. H: centre the island. F: speed. Esc: cancel.')}</p><p class="cred">${L('3D modeller: KayKit, Kay Lousberg (CC0)', '3D models: KayKit by Kay Lousberg (CC0)')}</p><button class="btn" id="ok">${L('Anladım', 'Got it')}</button>${back ? '' : `<button class="btn alt" id="quit">${L('Ana menü', 'Main menu')}</button>`}</div>`);
+    this.modal(`<div class="box help"><h2>${L('Nasıl oynanır', 'How to play')}</h2><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul><p>${matchMedia('(pointer:coarse)').matches ? L('Tek parmakla sürükle: gez. İki parmak: döndür ve yakınlaş. Üstteki düğmeler: adayı ortala, hız, ses.', 'Drag with one finger: move. Two fingers: rotate and zoom. Top buttons: centre the island, speed, sound.') : L('Sürükle: gez. Sağ tuş veya iki parmak: döndür ve yakınlaş. Tekerlek: yakınlaş. Boşluk: geceyi başlat. Ctrl+Z: geri al. H: adayı ortala. F: hız. Esc: vazgeç.', 'Drag: move. Right button or two fingers: rotate and zoom. Wheel: zoom. Space: start night. Ctrl+Z: undo. H: centre the island. F: speed. Esc: cancel.')}</p><p class="cred">${L('3D modeller: KayKit, Kay Lousberg (CC0)', '3D models: KayKit by Kay Lousberg (CC0)')}</p><div class="acts"><button class="btn" id="ok">${L('Anladım', 'Got it')}</button>${back ? '' : `<button class="btn alt" id="quit">${L('Ana menü', 'Main menu')}</button>`}</div></div>`);
     $('#ok').onclick = () => { this.app.paused = was; back ? back() : this.modal(''); }; if (!back) $('#quit').onclick = () => { this.app.paused = false; this.app.toTitle(); };
   }
   end(win, back) {

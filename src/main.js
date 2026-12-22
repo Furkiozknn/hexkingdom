@@ -42,7 +42,8 @@ const app = window.hexkingdom = {
     const base = f => () => { const g = new THREE.Group(); f(g); return g; }, T = (n, o) => g => { W.put(g, 'hex_grass'); if (n) W.put(g, n, o); };
     this.ui.thumbs(W.thumbs([['meadow', base(g => { T()(g); W.put(g, 'tree_single_B', { x: .35, z: -.3, s: .55 }); W.put(g, 'rock_single_C', { x: -.4, z: .2 }); })], ['forest', base(T('trees_A_large'))], ['hill', base(T('hills_A'))], ['mountain', base(T('mountain_B_grass'))], ['river', base(g => W.put(g, 'hex_river_A_curvy'))],
       ...Object.entries(D.BUILD).map(([id, b]) => [id, base(g => W.put(g, b.model))])]));
-    $('#fit').onclick = () => this.fit(); this.setVol(LS.get('vol', 2)); this.bind(); this.toTitle(); $('#load').classList.add('done'); setTimeout(() => $('#load').remove(), 700);
+    $('#fit').onclick = () => this.fit(); this.setVol(LS.get('vol', 2)); this.bind(); const sq = LS.get('q', {}); if ([1, 2, 3].includes(sq.q) && Date.now() - sq.t < 12096e5) W.setQ(sq.q); // yavaş cihaz ulaştığı kademeyi iki hafta hatırlar, menü baştan takılmaz
+    this.toTitle(); $('#load').classList.add('done'); setTimeout(() => $('#load').remove(), 700);
     this.last = performance.now(); if (!this.manual) { W.half = true; requestAnimationFrame(t => this.frame(t)); }
   },
   use(g) { this.g = g; g.emit = e => this.on(e); this.actors.clear(); this.fx.shots.forEach(v => this.w.scene.remove(v.o)); this.fx.shots.clear(); this.sel = this.tile = this.find = this.boss = null; $('#bossbar').hidden = true; this.w.cut(); this.w.moon = false; this.w.lit = false; this.w.views.forEach(v => { v.sig = ''; }); this.w.sync(g); this.w.setNight(false); setMood(false); this.marks(); },
@@ -193,7 +194,7 @@ const app = window.hexkingdom = {
     this.keys = {}; addEventListener('keyup', e => { this.keys[e.code] = 0; });
     addEventListener('keydown', e => { this.keys[e.code] = 1; if (e.repeat || document.body.className === 'menu' || $('#modal').className) return; const k = e.key; if (k >= '1' && k <= '3') { if (this.g.phase === 'night') return this.select('s', k === '1' ? 'bolt' : 'flag'); if (!this.g.hand[k - 1].used) this.select('c', k - 1); } else if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) this.undo(); else if (e.code === 'KeyF') this.setSpeed(); else if (e.code === 'KeyH') this.fit(); else if (e.code === 'KeyM') this.mute(); else if (k === 'Escape') this.act('close'); else if (e.code === 'Space') { e.preventDefault(); this.night(); } });
   },
-  frame(t) { requestAnimationFrame(x => this.frame(x)); const dt = Math.min(.05, (t - this.last) / 1000); this.slow = (this.slow || 0) * .97 + ((t - this.last) > 36 ? .03 : 0); this.last = t; if (this.slow > .8 && !(this.w.q > 1)) { this.slow = 0; this.w.lower(); } this.tick(dt); this.w.render(); },
+  frame(t) { requestAnimationFrame(x => this.frame(x)); const dt = Math.min(.05, (t - this.last) / 1000); this.slow = (this.slow || 0) * .97 + ((t - this.last) > 36 ? .03 : 0); this.last = t; if (this.slow > .8 && !(this.w.q > 2)) { this.slow = 0; this.w.lower(); LS.set('q', { q: this.w.q, t: Date.now() }); } this.tick(dt); this.w.render(); },
   tick(dt) {
     const g = this.g, w = this.w, film = g.phase === 'night' && !!w.shot, sd = this.paused ? 0 : film ? dt * .85 : dt * this.speed; document.documentElement.classList.toggle('film', film);
     if (g.phase === 'night') for (let s = sd; s > 1e-6; s -= .04) g.step(Math.min(.04, s));
