@@ -64,7 +64,7 @@ npm test
 
 ## Bilinen eksikler
 
-Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında 1. günde 56 kare/sn ölçüldü, son geceler ölçülmedi.
+Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında 1. günde 56, 13. gecede 43-47 kare/sn ölçüldü.
 
 ## Sürüm
 

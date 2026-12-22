@@ -12,7 +12,7 @@ const RIVERS = { A: [0, 3], A_curvy: [0, 3], B: [3, 5], C: [3, 4], D: [1, 3, 5],
 export class World {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.r.toneMapping = THREE.NeutralToneMapping; this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.r.toneMapping = THREE.NeutralToneMapping; this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene(); this.scene.background = DAY.sky.clone(); this.scene.fog = new THREE.Fog(DAY.sky.clone(), 40, 105);
     this.cam = new THREE.PerspectiveCamera(36, 1, .5, 220); this.cam.position.set(9, 15, 17);
     const c = this.ctl = new MapControls(this.cam, canvas);

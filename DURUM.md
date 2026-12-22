@@ -14,6 +14,6 @@ Tek `index.html` (4,5 MB), three.js + esbuild. Gündüz ada kur, gece kaleyi sav
 - Müzik sayısal olarak denetlendi: ut ve kaval notaları 2 sent içinde doğru, tepe seviye 0,50; üretimi en yoğun gecede bir çekirdeğin yaklaşık %12'si.
 
 ## Bilinen eksikler
-- Gerçek telefonda denenmedi. Intel UHD: 1. gün 56,5 kare/sn (Chrome, 1150x734); son geceler ölçülmedi.
+- Gerçek telefonda denenmedi. Intel UHD (i5-10210U, Chrome 159): v0.2'de 1. gün 56,5 kare/sn; v0.3'te 13. gece 43-47 kare/sn (1522x722, arkada başka programlar çalışırken).
 - Tuş atama yok.
 - Sesler ve müzik kulakla dinlenemedi, yalnızca ölçüldü.

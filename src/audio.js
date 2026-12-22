@@ -23,5 +23,5 @@ const S = {
   lose() { [294, 262, 220, 147].forEach((f, i) => tone(f, 1.3, { type: 'sawtooth', v: .08, at: i * .35, a: .06 })); }, win() { [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(f, 1.4, { type: 'triangle', v: .15, at: i * .15 })); },
 };
 const gap = { arrow: .07, bone: .06, bones: .08, thud: .1, frost: .1, hex: .1, coin: .08 }, last = {};
-export function sfx(n) { if (!ac || !vol) return; const t = now(); if (gap[n] && t - (last[n] || 0) < gap[n]) return; last[n] = t; S[n]?.(); }
+export function sfx(n) { if (!ac || !vol || navigator.userActivation?.hasBeenActive === false) return; const t = now(); if (gap[n] && t - (last[n] || 0) < gap[n]) return; last[n] = t; S[n]?.(); }
 export function setMood(night, heat = 0) { mood = [night, heat]; score?.mood(night, heat); }
