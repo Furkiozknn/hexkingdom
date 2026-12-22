@@ -10,6 +10,8 @@ Tek `index.html` (4,5 MB), three.js + esbuild. Gündüz ada kur, gece kaleyi sav
   - Zor: orta %50, usta %68
 - Tarayıcıda (başsız): 15 gecenin tamamı, kayıt ve devam, kaybetme ekranı, dışa kapalı çerçeve.
 - Dokunma: 360x640, 390x800, 640x360, 844x390, 768x1024, 1280x720. Kart ve bina koyma, iki parmakla yakınlaştırma, yıldırım.
+- Arayüz çakışma denetimi: 360x640, 390x800, 412x915, 768x1024, 1000x640, 1280x720, 640x360, 844x390 boyutlarında gündüz, bina seçili, canavar gecesi, kazanma ve şafak ekranları iki bildirimle birlikte ölçüldü. Bildirimler sağ üstte durur; başlık, canavar çubuğu ve ipucuyla çakışmaz. Yatay telefonda bitiş penceresinin boş sağ üst köşesine değer.
+- Yeni oyuncu gibi baştan oynama (dikey ve yatay telefon): ilk gün, ilk gece, ilk şafak armağanı. Dokunmatikte üzerine gelme etkisi kapalı, yardım metni dokunma hareketlerini anlatır.
 - 13. gecede 173 çizim çağrısı (gölgeler iki karede bir yenilenir). Işık sayısı sabit; yıldırım ve canavar artık yeni gölgelendirici derletmez.
 - Sonsuz mod: 15-31. geceler tarayıcıda oynandı (güçlendirilmiş hileli oyunla), hata ve nesne birikmesi yok. 15. geceden sonra kalabalık yerine güçlü düşman artar; 31. gece 218 yerine 104 düşman.
 - Müzik sayısal olarak denetlendi: ut ve kaval notaları 2 sent içinde doğru, tepe seviye 0,50; üretimi en yoğun gecede bir çekirdeğin yaklaşık %12'si.

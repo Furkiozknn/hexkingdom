@@ -13,6 +13,11 @@ Free, one HTML file, three.js, plays in English and Turkish.
 
 Tanıtım videosu (30 sn): [yayin-gorsel/tanitim.mp4](yayin-gorsel/tanitim.mp4)
 
+| | |
+|---|---|
+| ![Gündüz: kartlar, binalar ve denizde bir sal](yayin-gorsel/ekran-1.png) | ![Gece: yıldırım](yayin-gorsel/ekran-3.png) |
+| ![İskelet Kral](yayin-gorsel/ekran-4.png) | ![Puan ekranı](yayin-gorsel/ekran-6.png) |
+
 ## Nasıl oynanır
 
 - **Kartlar:** her gün orman, çayır, tepe, dağ veya nehirden üç kart gelir, üçünü de kıyıya koyabilirsin. Aynı
@@ -74,6 +79,8 @@ Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında
 
 - `v0.3.0`: denizdeki buluntular, günün adası, puan, nişanlar, ikinci şans, kodla üretilen yeni müzik (gündüz 7/8 ut ve
   kaval, gece davul), gece ışıkları, canavar gelişinde kamera, kalenin yıkılışı. İlk yıldırımdaki takılma giderildi.
+  Telefonda nişan bildirimleri başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan
+  kart kalkık kalmıyor.
 
 ## Lisans
 
