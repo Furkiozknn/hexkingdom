@@ -20,7 +20,7 @@ export class FX {
   }
   life(dt, game) { // Baca dumanı, mezar ışıkları
     if ((this.lt = (this.lt || 0) + dt) < .28) return; this.lt = 0;
-    for (const t of game.tiles.values()) { if (t.b && !t.b.ruin && (t.b.type === 'smith' || t.b.type === 'home') && Math.random() < (t.b.type === 'smith' ? .8 : .3)) this.add(t.x, t.b.type === 'smith' ? 1.05 : 1.3, t.z, .12, .38, .05, .06, 2.2, '#f2ede6', { grav: -.05, grow: .7 }); if (t.type === 'grave' && !t.sealed && Math.random() < .35 + this.w.k * .6) this.add(t.x + Math.random() * 1.4 - .7, .1, t.z + Math.random() * 1.4 - .7, 0, .5, 0, .035, 1.8, '#a06bff', { glow: 1, grav: 0 }); }
+    for (const t of game.tiles.values()) { if (t.type === 'forest' && this.w.k > .5 && Math.random() < .12) this.add(t.x + Math.random() * 1.4 - .7, .5 + Math.random() * .6, t.z + Math.random() * 1.4 - .7, Math.random() * .3 - .15, .06, Math.random() * .3 - .15, .022, 2.6, '#d8ff7a', { glow: 1, grav: 0 }); /* ateş böcekleri */ if (t.b && !t.b.ruin && (t.b.type === 'smith' || t.b.type === 'home') && Math.random() < (t.b.type === 'smith' ? .8 : .3)) this.add(t.x, t.b.type === 'smith' ? 1.05 : 1.3, t.z, .12, .38, .05, .06, 2.2, '#f2ede6', { grav: -.05, grow: .7 }); if (t.type === 'grave' && !t.sealed && Math.random() < .35 + this.w.k * .6) this.add(t.x + Math.random() * 1.4 - .7, .1, t.z + Math.random() * 1.4 - .7, 0, .5, 0, .035, 1.8, '#a06bff', { glow: 1, grav: 0 }); }
   }
   update(dt) {
     for (const [s, v] of this.shots) {

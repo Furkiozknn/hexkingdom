@@ -24,7 +24,12 @@ Tanıtım videosu (30 sn): [yayin-gorsel/tanitim.mp4](yayin-gorsel/tanitim.mp4)
 - **Büyük canavarlar:** 5, 10 ve 15. gecelerde. 8 ve 13. gecelerde kanlı ay doğar: düşman hızlıdır, ödül büyüktür.
 - **Şafak:** her sabah üç armağandan birini seçersin. Kale üç kez büyütülür, mezarlıklar mühürlenebilir.
 
-Kolay, Normal ve Zor; oyun her sabah kendiliğinden kaydedilir.
+- **Denizde buluntular:** iki günde bir açıkta sürüklenen bir sal, kazazedeler ya da eski bir sunak belirir. Adanı
+  oraya doğru büyütüp üstüne karo koyarsan yükü, iki okçuyu veya fazladan bir armağanı alırsın. Üç gün sonra giderler.
+- **Günün adası:** o gün oynayan herkese aynı kartlar, düşmanlar ve armağanlar gelir; puanını paylaşabilirsin.
+- **İkinci şans:** Kolay ve Normal'de kale düşünce oyunda bir kez o günün sabahına dönebilirsin (puan beşte bir azalır).
+
+Kolay, Normal ve Zor; oyun kendiliğinden kaydedilir. 12 nişan ve 15. geceden sonra canavarların birlikte geldiği sonsuz mod var.
 
 ## Kontroller
 
@@ -53,7 +58,7 @@ npm test
 
 - `index.html`: derlenmiş oyun (modeller, yazı tipleri ve kod tek dosyada)
 - `src/data.js`: bütün sayılar ve kurallar · `src/sim.js`: oyun mantığı (görüntüden bağımsız)
-- `src/world.js`, `actors.js`, `fx.js`: 3D görüntü · `src/ui.js`, `i18n.js`, `style.css`: arayüz ve diller · `src/audio.js`: kodla üretilen sesler
+- `src/world.js`, `actors.js`, `fx.js`: 3D görüntü · `src/ui.js`, `i18n.js`, `style.css`: arayüz ve diller · `src/audio.js`, `music.js`: kodla üretilen sesler ve müzik
 - `tools/`: derleme, model paketleme ve bot oyuncularla denge ölçümü · `test/`: mantık testleri
 - `DURUM.md`: durum
 
@@ -66,6 +71,9 @@ Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında
 - `v0.1.0`: ilk oynanabilir sürüm (yayımlanmadı).
 - `v0.2.0`: ilk yayın. Zorluk yeniden ayarlandı, kale geliştirme, zırhlı iskelet, kanlı ay geceleri, İngilizce,
   üç kademeli ses, en iyi skor ve sonucu kopyalama, yatay telefon düzeni, daha az çizim yükü.
+
+- `v0.3.0`: denizdeki buluntular, günün adası, puan, nişanlar, ikinci şans, kodla üretilen yeni müzik (gündüz 7/8 ut ve
+  kaval, gece davul), gece ışıkları, canavar gelişinde kamera, kalenin yıkılışı. İlk yıldırımdaki takılma giderildi.
 
 ## Lisans
 

@@ -71,6 +71,13 @@ export const PERKS = {
   storm: { name: 'Fırtına duası', text: 'Yıldırım %40 güçlü, %25 daha sık', icon: 'bolt' },
   mire: { name: 'Çamurlu yollar', text: 'Nehir ve orman düşmanı %20 daha yavaşlatır', icon: 'slow' },
 };
+// Kıyıdan açıkta beliren buluntular. Üstüne karo koyan alır; gap: arada kalan boş karo sayısı
+export const FINDS = {
+  raft: { name: 'Sürüklenen sal', text: 'Üstüne karo koyarsan yükü senin olur', gap: 1, give: day => ({ wood: 6 + day, stone: 5 + day, food: 4, gold: 5 + day }) },
+  camp: { name: 'Kazazedeler', text: 'Adana bağlarsan 2 okçu her gece kaleni bekler', gap: 1, archers: 2 },
+  altar: { name: 'Eski sunak', text: 'Adana bağlarsan fazladan bir armağan seçersin', gap: 2 },
+};
+export const FIND = { first: 2, every: 2, life: 3 }; // ilk gün, kaç günde bir, kaç gün kalır
 export const BOLT = { dmg: 42, r: 1.5, cd: 15 };
 export const sealCost = (day, n) => ({ stone: 8 + 2 * day, gold: 10 + 4 * n });
 export const CATS = { eco: 'Üretim', def: 'Kuleler', army: 'Ordu' };
@@ -94,13 +101,35 @@ export const UNITS = {
 };
 export const FOES = ['minion', 'srogue', 'swarrior', 'smage', 'brute'];
 export const TRADE = { gold: 5, get: 4 };
-export const DIFF = { easy: { name: 'Kolay', foe: .66 }, normal: { name: 'Normal', foe: 1 }, hard: { name: 'Zor', foe: 1.22 } };
+export const DIFF = {
+  easy: { name: 'Kolay', foe: .66, score: .7, retry: 1, tip: 'İlk oyun için. Düşman üçte bir daha az' },
+  normal: { name: 'Normal', foe: 1, score: 1, retry: 1, tip: 'Dengeli. Kalabalık gecelere hazırlan' },
+  hard: { name: 'Zor', foe: 1.28, score: 1.4, retry: 0, tip: 'Daha çok düşman, ikinci şans yok' },
+};
 export const START = { wood: 14, stone: 10, food: 8, gold: 9 };
 export const redrawCost = n => 3 + 2 * n;
-export const waveBudget = n => 4 + 1.7 * n + .42 * n * n;
-export const foeHp = n => 1 + .05 * (n - 1) + .011 * (n - 1) ** 2;
+export const waveBudget = n => 4 + 1.6 * n + .46 * n * n;
+export const foeHp = n => 1 + .05 * (n - 1) + .012 * (n - 1) ** 2;
 // Aynı binadan her yenisi biraz daha pahalıdır
 export const costGrow = .16;
 // Kanlı ay: canavarsız ara gecelerde düşman hızlanır, sabahı ödüllü olur
 export const MOON = { speed: 1.25, gold: 10 };
 export const isMoon = n => n > 5 && n % 5 === 3;
+// Sonsuz modda canavarlar birlikte gelir
+export const bosses = n => n % BOSS_EVERY ? [] : n <= WIN_NIGHT ? [['giant', 'lich', 'king'][n / BOSS_EVERY - 1]] : [['giant', 'lich'], ['lich', 'king'], ['giant', 'lich', 'king']][(n / BOSS_EVERY - 4) % 3];
+export const SCORE = { night: 100, kill: 5, tile: 4, find: 50, win: 500, retry: .8 };
+// Nişanlar tarayıcıda saklanır. test(g, e): e son olay
+export const BADGES = {
+  first: { name: 'İlk şafak', text: 'Bir gece atlat', icon: 'sun', test: (g, e) => e.t === 'dawn' },
+  giant: { name: 'Dev avcısı', text: 'Kemik Dev\'i devir', icon: 'skull', test: (g, e) => e.t === 'die' && e.u.kind === 'giant' },
+  clean: { name: 'Çizik bile yok', text: '8. geceden sonra bir geceyi kale hasar almadan bitir', icon: 'keep', test: (g, e) => e.t === 'dawn' && e.survived >= 8 && !e.hurt },
+  storm: { name: 'Şimşek çakan', text: 'Tek yıldırımla 5 iskelet devir', icon: 'bolt', test: (g, e) => e.t === 'struck' && e.n >= 5 },
+  sea: { name: 'Denizin çocuğu', text: 'Bir oyunda 4 buluntuya ulaş', icon: 'gift', test: g => g.found >= 4 },
+  woods: { name: 'Koca orman', text: '8 karoluk kesintisiz orman kur', icon: 'tree', test: (g, e) => e.t === 'tile' && e.tile.type === 'forest' && g.group(e.tile).length >= 8 },
+  map: { name: 'Usta haritacı', text: 'Bir oyunda 14 karonun çevresini doldur', icon: 'hex', test: g => g.closed >= 14 },
+  seal: { name: 'Mühürcü', text: 'Bir oyunda 3 mezarlık mühürle', icon: 'seal', test: (g, e) => e.t === 'seal' && g.sealed().length >= 3 },
+  rich: { name: 'Dolu kese', text: '150 altın biriktir', icon: 'gold', test: g => g.res.gold >= 150 },
+  king: { name: 'Kral deviren', text: '15 geceyi atlat', icon: 'crown', test: g => g.won },
+  hard: { name: 'Demir taç', text: 'Zor seviyede 15 geceyi atlat', icon: 'crown', test: g => g.won && g.diff === 'hard' },
+  endless: { name: 'Bitmeyen gece', text: '20. geceyi atlat', icon: 'moon', test: (g, e) => e.t === 'dawn' && e.survived >= 20 },
+};

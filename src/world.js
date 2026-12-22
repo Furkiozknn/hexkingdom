@@ -20,13 +20,14 @@ export class World {
     this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.normalBias = .035; this.sun.shadow.radius = 3;
     this.hemi = new THREE.HemisphereLight('#fff', '#888', 1.4); this.scene.add(this.sun, this.sun.target, this.hemi);
     this.lamp = new THREE.PointLight('#ffb05e', 0, 9, 1.6); this.lamp.position.set(0, 2.4, 1.9); this.scene.add(this.lamp);
-    this.graveLight = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight('#8b5cff', 0, 6, 1.7); this.scene.add(l); return l; });
+    // Işık sayısı hiç değişmez: değişirse bütün gölgelendiriciler yeniden derlenir ve oyun takılır
+    this.flash = new THREE.PointLight('#b9c6ff', 0, 14, 1.4); this.bossL = new THREE.PointLight('#ff3b2f', 0, 5, 1.6); this.scene.add(this.flash, this.bossL);
     this.k = 0; this.kTo = 0; this.t = 0; this.views = new Map(); this.anims = []; this.spins = []; this.shake = 0;
     this.land = new THREE.Group(); this.scene.add(this.land);
-    this.makeSea(); this.makeOverlay();
+    this.sea = new Map(); this.makeSea(); this.makeOverlay();
     this.clouds = []; this.resize(); addEventListener('resize', () => this.resize());
   }
-  resize() { const w = innerWidth, h = innerHeight, m = this.lowQ ? 1 : Math.min(devicePixelRatio || 1, 2); this.r.setPixelRatio(m); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 50 : 36; this.cam.updateProjectionMatrix(); }
+  resize() { const w = innerWidth, h = innerHeight, m = Math.min(devicePixelRatio || 1, [2, 1.4, 1][this.q || 0]); this.r.setPixelRatio(m); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 50 : 36; this.cam.updateProjectionMatrix(); }
 
   makeSea() {
     this.seaU = { t: { value: 0 }, a: { value: DAY.sea.clone() }, b: { value: DAY.deep.clone() }, s: { value: DAY.foam.clone() }, fogColor: { value: this.scene.fog.color }, k: { value: 0 } };
@@ -46,6 +47,9 @@ export class World {
   makeOverlay() {
     const ringG = new THREE.RingGeometry(.93, 1.09, 6, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 6), fillG = new THREE.CircleGeometry(1.05, 6).rotateX(-Math.PI / 2).rotateY(Math.PI / 6);
     const mk = (g, o) => { const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: o, depthWrite: false }), 300); m.count = 0; m.frustumCulled = false; m.renderOrder = 3; this.scene.add(m); return m; };
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, 1], [.25, .62], [.55, .2], [1, 0]].forEach(([a, v]) => gr.addColorStop(a, `rgba(255,255,255,${v})`)); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    // Gece evlerin, kalenin ve mezarlıkların çevresine düşen ışık; gerçek ışıktan çok daha ucuzdur
+    this.pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), 200); this.pool.count = 0; this.pool.frustumCulled = false; this.pool.renderOrder = 2; this.pool.setColorAt(0, new THREE.Color()); this.scene.add(this.pool);
     this.mark = mk(ringG, .95); this.fill = mk(fillG, .28);
     this.feed = mk(fillG, .5); this.feed.material.color.set('#ffc83a');
     this.hover = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); this.hover.visible = false; this.hover.renderOrder = 4; this.scene.add(this.hover);
@@ -74,13 +78,35 @@ export class World {
     }
     this.spins = []; this.land.traverse(o => { if (/fan_blue|wheel_blue|saw_blue/.test(o.name)) this.spins.push(o); });
     const T = [...game.tiles.values()], m = new THREE.Matrix4(); this.shore = T.filter(t => DIRS.some(([a, b]) => !game.at(t.q + a, t.r + b)));
-    this.shallow.count = this.foam.count = Math.min(400, this.shore.length);
+    this.syncFinds(game, pop); this.shore.push(...[...this.sea.values()].filter(v => !v.gone).map(v => ({ x: v.f.x, z: v.f.z, s: v.f.kind === 'raft' ? .48 : .66 }))); this.shallow.count = this.foam.count = Math.min(400, this.shore.length);
     this.center = T.reduce((a, t) => (a.x += t.x / T.length, a.z += t.z / T.length, a), { x: 0, z: 0 }); this.radius = Math.max(9, ...T.map(t => Math.hypot(t.x - this.center.x, t.z - this.center.z))) + 2;
-    this.graves = T.filter(t => t.type === 'grave' && !t.sealed); this.graveLight.forEach((l, i) => { const g = this.graves[i]; l.visible = !!g; if (g) l.position.set(g.x, 1.1, g.z); });
+    this.pools = T.filter(t => t.type === 'keep' || (t.type === 'grave' && !t.sealed) || (t.b && !t.b.ruin)).slice(0, 200).map(t => ({ t, y: t.type === 'hill' ? .46 : .06, s: t.type === 'keep' ? 2.9 : t.type === 'grave' ? 2.5 : t.b.type === 'smith' ? 2.1 : 1.8, c: C(t.type === 'grave' ? '#7a3cff' : t.b?.type === 'wizard' ? '#3f9dff' : t.b?.type === 'smith' ? '#ff6a2a' : t.b?.type === 'church' ? '#ffc46a' : '#ff7a2e') })); this.pool.count = this.pools.length; this.poolK = -1;
     this.homes = T.filter(t => t.b && !t.b.ruin); this.game = game; this.fitSun();
   }
   drop(g) { this.land.remove(g); g.children.forEach(o => { if (o.userData.own) o.geometry.dispose(); }); }
-  fitSun() { const s = this.sun.shadow.camera, R = this.radius + 1; s.left = s.bottom = -R; s.right = s.top = R; s.near = 1; s.far = 80; s.updateProjectionMatrix(); this.shadowDirty = true; }
+  // ── denizdeki buluntular ──
+  syncFinds(game, pop) {
+    for (const [k, v] of this.sea) if (!v.gone && !game.finds.some(f => key(f.q, f.r) === k && f.kind === v.f.kind)) {
+      this.sea.delete(k); const got = game.at(v.f.q, v.f.r); if (got || !pop) { this.scene.remove(v.g); continue; }
+      const [dx, dz] = this.away(v.f); this.anims.push({ g: v.g, t: 0, d: 5, f: (g, e) => { g.position.set(v.f.x + dx * e * 14, v.f.kind === 'raft' ? v.y : -1.6 * e, v.f.z + dz * e * (v.f.kind === 'raft' ? 14 : 0)); if (v.f.kind !== 'raft') g.position.x = v.f.x; if (e >= 1) this.scene.remove(g); } }); // süresi dolan sal akıntıya kapılır
+    }
+    for (const f of game.finds) {
+      const k = key(f.q, f.r); if (this.sea.has(k)) continue; const g = this.findMesh(f), v = { g, f, y: SEA, in: pop ? 0 : 1 }; g.position.set(f.x, SEA, f.z); this.scene.add(g); this.sea.set(k, v);
+      if (pop) { const [dx, dz] = this.away(f), raft = f.kind === 'raft'; this.anims.push({ g, t: 0, d: raft ? 4 : 1.6, f: (o, e) => { const q = (1 - e) ** 2; v.in = e; if (raft) { o.position.x = f.x + dx * q * 9; o.position.z = f.z + dz * q * 9; } else v.y = SEA - 1.3 * q; } }); }
+    }
+  }
+  away(f) { const x = f.x - (this.center?.x || 0), z = f.z - (this.center?.z || 0), d = Math.hypot(x, z) || 1; return [x / d, z / d]; }
+  findMesh(f) {
+    const g = new THREE.Group(), P = (n, o) => this.put(g, n, o);
+    if (f.kind === 'raft') { P('pallet', { s: 2.6, y: .02 }); P('pallet', { s: 2.6, y: .02, x: .12, z: .5, r: .2 }); P('crate_A_big', { s: 1.25, x: -.2, z: -.05, y: .12, r: .3 }); P('crate_open', { s: 1.2, x: .25, z: .38, y: .12, r: -.4 }); P('barrel', { s: 1.3, x: .28, z: -.12, y: .12 }); P('flag_yellow', { s: 2.6, x: -.12, z: .5, y: .1 }); }
+    else {
+      const dead = f.kind === 'altar'; P('hex_grass', { s: .56, y: .25, mat: dead ? A.mats.dead : null });
+      if (dead) { P('shrine_candles', { s: .26, y: .25 }); for (let i = 0; i < 4; i++) { const a = i * 1.571 + .6; P('pillar', { s: i % 2 ? .13 : .1, x: Math.cos(a) * .42, z: Math.sin(a) * .42, y: .25, r: a }); } }
+      else { P('tent', { s: 1.5, x: -.12, z: -.12, y: .25, r: .5 }); P('barrel', { s: .8, x: .32, z: -.14, y: .25 }); P('flag_yellow', { s: 2, x: .16, z: .34, y: .25 }); P('sack', { s: .8, x: -.3, z: .3, y: .25 }); }
+    }
+    fuse(g); return g;
+  }
+  fitSun() { const s = this.sun.shadow.camera, R = this.radius + 1; s.left = s.bottom = -R; s.right = s.top = R; s.near = 1; s.far = 80; s.updateProjectionMatrix(); }
   riverMask(game, t) {
     const m = DIRS.map(([a, b]) => game.at(t.q + a, t.r + b)); let on = [0, 1, 2, 3, 4, 5].filter(e => m[e]?.type === 'river');
     if (on.length === 0) { const s = [0, 1, 2].map(e => [e, !m[e] + !m[e + 3]]).sort((a, b) => b[1] - a[1])[0][0]; on = [s, s + 3]; }
@@ -153,18 +179,38 @@ export class World {
       L(this.sun.color, 'sun').lerp(C('#ff8a4a'), dusk * .7); if (this.moon) { this.sun.color.lerp(C('#ff5a6a'), k * .75); this.scene.background.lerp(C('#3a0f24'), k * .7); this.scene.fog.color.copy(this.scene.background); this.seaU.a.value.lerp(C('#4a1838'), k * .6); this.seaU.b.value.lerp(C('#2a0c26'), k * .6); } this.sun.intensity = DAY.sunI + (NIGHT.sunI - DAY.sunI) * k; L(this.hemi.color, 'hemi'); L(this.hemi.groundColor, 'ground'); this.hemi.intensity = DAY.hemiI + (NIGHT.hemiI - DAY.hemiI) * k;
     }
     if (this.center) { const d = DAY.dir.clone().lerp(NIGHT.dir, k).setY(13).normalize().multiplyScalar(36); this.sun.target.position.set(this.center.x, 0, this.center.z); this.sun.position.copy(this.sun.target.position).add(d); }
-    this.lamp.intensity = k * (26 + Math.sin(t * 9) * 2); this.graveLight.forEach((l, i) => { l.intensity = (.12 + k) * (15 + Math.sin(t * 3 + i * 2) * 4); });
+    this.lamp.intensity = k * (17 + Math.sin(t * 9) * 2);
+    if (this.pool.count && (k > 0 || this.poolK !== k)) { // Titreyen sıcak ışıklar
+      const m = this.pm ||= new THREE.Matrix4(), c = this.pc ||= new THREE.Color(); this.poolK = k; this.pools.forEach((p, i) => { const gr = p.t.type === 'grave', a = (gr ? .1 + .6 * k : .36 * k) * (1 + .1 * Math.sin(t * (gr ? 2.6 : 7.3) + i * 2.1)); this.pool.setMatrixAt(i, m.makeScale(p.s, 1, p.s).setPosition(p.t.x, p.y, p.t.z)); this.pool.setColorAt(i, c.copy(p.c).multiplyScalar(a)); }); this.pool.instanceMatrix.needsUpdate = this.pool.instanceColor.needsUpdate = true;
+    }
+    for (const v of this.sea.values()) { const raft = v.f.kind === 'raft', w = t * 1.1 + v.f.q; v.g.position.y = v.y + (raft ? Math.sin(w) * .045 : 0); if (raft) { v.g.rotation.set(Math.sin(w * .8) * .05, v.f.q * 1.3 + Math.sin(w * .3) * .12, Math.cos(w * .9) * .06); } else v.g.rotation.y = v.f.q * 1.047; }
     this.seaU.t.value = t;
-    if (this.shore) { const m = new THREE.Matrix4(), f = 1.13 + Math.sin(t * 1.3) * .025, s = 1.42 + Math.sin(t * .9) * .03; this.shore.slice(0, 400).forEach((p, i) => { this.foam.setMatrixAt(i, m.makeScale(f, 1, f).setPosition(p.x, 0, p.z)); this.shallow.setMatrixAt(i, m.makeScale(s, 1, s).setPosition(p.x, 0, p.z)); }); this.foam.instanceMatrix.needsUpdate = this.shallow.instanceMatrix.needsUpdate = true; }
+    if (this.shore) { const m = new THREE.Matrix4(), f = 1.13 + Math.sin(t * 1.3) * .025, s = 1.42 + Math.sin(t * .9) * .03; this.shore.slice(0, 400).forEach((p, i) => { const n = p.s || 1; this.foam.setMatrixAt(i, m.makeScale(f * n, 1, f * n).setPosition(p.x, 0, p.z)); this.shallow.setMatrixAt(i, m.makeScale(s * n, 1, s * n).setPosition(p.x, 0, p.z)); }); this.foam.instanceMatrix.needsUpdate = this.shallow.instanceMatrix.needsUpdate = true; }
     for (const o of this.spins) { if (o.name.includes('fan')) o.rotation.z += dt * 1.1; else if (o.name.includes('wheel')) o.rotation.z += dt * .8; else o.rotation.x += dt * 5; }
     this.anims = this.anims.filter(a => { a.t += dt; const e = Math.min(1, a.t / a.d); a.f(a.g, e); return e < 1; });
     this.fill.material.opacity = .2 + .12 * Math.sin(t * 4); if (this.hover.visible) this.hover.material.opacity = .75 + .25 * Math.sin(t * 7);
     if (this.path.count) { const o = this.po ||= new THREE.Object3D(); this.pathPts.forEach((p, i) => { const f = (t * .55) % 1, x = p.a.x + (p.b.x - p.a.x) * f, z = p.a.z + (p.b.z - p.a.z) * f; o.position.set(x, this.ground(x, z) + .16, z); o.rotation.y = p.an; o.updateMatrix(); this.path.setMatrixAt(i, o.matrix); }); this.path.instanceMatrix.needsUpdate = true; }
     this.clouds.forEach((c, i) => { c.position.x += dt * (.16 + i * .02); if (c.position.x > 42) c.position.x = -42; });
-    const T = this.ctl.target; T.x = Math.max(-34, Math.min(34, T.x)); T.z = Math.max(-34, Math.min(34, T.z)); this.ctl.update();
+    const T = this.ctl.target; T.x = Math.max(-34, Math.min(34, T.x)); T.z = Math.max(-34, Math.min(34, T.z)); if (this.shot) this.cine(dt); else this.ctl.update();
     if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt * 1.6); const a = this.shake * .22; this.cam.position.x += (Math.random() - .5) * a; this.cam.position.y += (Math.random() - .5) * a; }
   }
-  render() { this.r.render(this.scene, this.cam); }
+  // Canavar gelişinde kamera ona yaklaşır, bekler ve oyuncunun bıraktığı yere döner
+  film(x, z, D = 11, hold = 2.1) { if (this.shot) return; const c = this.cam.position.clone(), g = this.ctl.target.clone(), to = new THREE.Vector3(x, .6, z), v = c.clone().sub(g).setY(0).normalize(); this.shot = { t: 0, hold, c, g, tg: to, tc: to.clone().addScaledVector(v, D * .84).setY(D * .55) }; }
+  cine(dt) {
+    const s = this.shot, A = .9, T = A * 2 + s.hold, ez = q => q * q * (3 - 2 * q); s.t += dt; const e = s.t < A ? ez(s.t / A) : s.t < A + s.hold ? 1 : ez(Math.max(0, (T - s.t) / A));
+    this.cam.position.lerpVectors(s.c, s.tc, e); this.ctl.target.lerpVectors(s.g, s.tg, e); this.cam.lookAt(this.ctl.target); if (s.t >= T) this.cut();
+  }
+  cut() { const s = this.shot; if (!s) return; this.shot = null; this.cam.position.copy(s.c); this.ctl.target.copy(s.g); this.ctl.update(); }
+  /** Kale düşünce: sarsılarak çöker, yerinde yıkıntı kalır. */
+  collapse() {
+    const v = this.views.get('0,0'), b = v?.g.userData.b; if (!b) return; const s = b.userData.s, r = this.put(v.g, 'building_destroyed', { s: .01, r: 1 });
+    this.anims.push({ g: b, t: 0, d: 1.7, f: (o, e) => { const q = e * e; o.position.set(Math.sin(e * 60) * .05 * (1 - e), -1.9 * q, Math.cos(e * 47) * .05 * (1 - e)); o.rotation.z = .22 * q; o.rotation.x = .1 * q; r.scale.setScalar(Math.max(.01, 1.7 * Math.max(0, e - .45) / .55)); o.visible = e < 1; if (e >= 1) { v.sig = ''; o.scale.setScalar(s); } } });
+  }
+  /** Takılan cihazda ayrıntı kademe kademe iner. */
+  lower() { this.q = (this.q || 0) + 1; const s = this.sun.shadow; if (this.q === 1) { s.mapSize.set(1024, 1024); s.map?.dispose(); s.map = null; } this.resize(); }
+  render() { // Gölgeler iki karede bir yenilenir; çizimin yarısı gölge geçişidir
+    const s = this.r.shadowMap; s.autoUpdate = !this.half; if (this.half && (this.odd = !this.odd)) s.needsUpdate = true; this.r.render(this.scene, this.cam);
+  }
 
   // Kartlardaki ve inşa listesindeki resimler: gerçek modellerin küçük render'ları
   thumbs(jobs, w = 176) {

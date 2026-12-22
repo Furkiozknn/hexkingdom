@@ -1,7 +1,11 @@
 // Bütün sesler WebAudio ile üretilir; ses dosyası yoktur.
-let ac, out, music, vol = .8, on = {};
+import { Score } from './music.js';
+let ac, out, score, vol = .8, mood = [false, 0];
 const now = () => ac.currentTime;
-export function initAudio() { if (ac) { ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); const c = ac.createDynamicsCompressor(); out.connect(c).connect(ac.destination); out.gain.value = vol; music = ac.createGain(); music.gain.value = .32; music.connect(out); loop(); } catch { ac = null; } }
+export function initAudio() { if (ac) { ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); const c = ac.createDynamicsCompressor(); out.connect(c).connect(ac.destination); out.gain.value = vol; score = new Score(ac, out); score.mood(...mood);
+    setInterval(() => { if (vol && ac.state === 'running') score.fill(ac.currentTime + .45); }, 120);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) ac.suspend(); else ac.resume(); }); addEventListener('pointerdown', () => { if (ac.state !== 'running') ac.resume(); }); // arka planda susar
+  } catch { ac = null; } }
 export function setMuted(v) { vol = v; if (ac) out.gain.setTargetAtTime(v, now(), .05); }
 function tone(f, d, { type = 'sine', v = .2, to, at = 0, dst = out, a = .005 } = {}) { const t = now() + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(dst); o.start(t); o.stop(t + d + .02); }
 let nb; function noise(d, { f = 1000, q = 1, v = .2, at = 0, to, type = 'bandpass' } = {}) { if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const a = nb.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; } const t = now() + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d); }
@@ -20,9 +24,4 @@ const S = {
 };
 const gap = { arrow: .07, bone: .06, bones: .08, thud: .1, frost: .1, hex: .1, coin: .08 }, last = {};
 export function sfx(n) { if (!ac || !vol) return; const t = now(); if (gap[n] && t - (last[n] || 0) < gap[n]) return; last[n] = t; S[n]?.(); }
-export function setMood(night) { on.night = night; }
-// Gündüz sakin telli ezgi, gece davul ve pes nefesli
-function loop() { const D = [293.7, 311.1, 370, 392, 440, 466.2, 523.3, 587.3]; let i = 0, n = 3; setInterval(() => { if (!ac || !vol || document.hidden || ac.state !== 'running') return; i++;
-  if (on.night) { if (i % 4 === 0) tone(62, .35, { v: .55, to: 42, dst: music }); if (i % 8 === 6) tone(82, .2, { v: .35, to: 55, dst: music }); if (i % 16 === 0) tone(D[(Math.random() * 3) | 0] / 2, 3.2, { type: 'sawtooth', v: .1, dst: music, a: .7 }); }
-  else { if (Math.random() < .6) { n = Math.max(0, Math.min(7, n + ((Math.random() * 5) | 0) - 2)); tone(D[n], .9, { type: 'triangle', v: .22, dst: music }); tone(D[n] * 2, .4, { v: .05, dst: music }); } if (i % 8 === 0) tone(D[0] / 2, 2, { type: 'triangle', v: .22, dst: music, a: .03 }); }
-}, 270); }
+export function setMood(night, heat = 0) { mood = [night, heat]; score?.mood(night, heat); }
