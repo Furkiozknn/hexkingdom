@@ -45,7 +45,7 @@ const app = window.hexkingdom = {
     this.last = performance.now(); if (!this.manual) { W.half = true; requestAnimationFrame(t => this.frame(t)); }
   },
   use(g) { this.g = g; g.emit = e => this.on(e); this.actors.clear(); this.fx.shots.forEach(v => this.w.scene.remove(v.o)); this.fx.shots.clear(); this.sel = this.tile = this.find = this.boss = null; $('#bossbar').hidden = true; this.w.cut(); this.w.moon = false; this.w.lit = false; this.w.views.forEach(v => { v.sig = ''; }); this.w.sync(g); this.w.setNight(false); setMood(false); this.marks(); },
-  toTitle() { let s = store.get(), d = 0; try { d = s && JSON.parse(s).day; } catch { store.set(''); } document.body.className = 'menu'; this.use(d ? Game.load(s) : this.demo()); this.ui.title(d); this.view(); },
+  toTitle() { let s = store.get(), d = 0; try { d = s && JSON.parse(s).day; } catch { store.set(''); } document.body.className = 'menu'; $('#banner').classList.remove('show'); this.use(d ? Game.load(s) : this.demo()); this.ui.title(d); this.view(); },
   demo() { const g = new Game({ seed: 7 }); for (let k = 0; k < 7; k++) { for (let i = 0; i < 3; i++) { const s = g.openSlots().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)); g.place(i, s[0].q, s[0].r); } g.draw(); } g.gain({ wood: 400, stone: 400, food: 400, gold: 400 }); for (const id of ['lumber', 'mine', 'watermill', 'home', 'wizard', 'barracks', 'tower', 'windmill', 'catapult', 'market', 'home', 'church']) { const t = [...g.tiles.values()].find(t => !g.check(id, t)); if (t) g.build(id, t); } return g; },
   /** Arayüzün örtmediği ekran alanı. Kamera adayı buranın ortasına alır. */
   area() {
