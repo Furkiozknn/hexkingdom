@@ -179,9 +179,9 @@ export class Game {
   planWave(n) {
     this.reseed('dalga', n); let pts = D.waveBudget(n) * D.DIFF[this.diff].foe; const w = {};
     if (this.isBoss(n)) { for (const k of D.bosses(n)) w[k] = 1; pts *= .62; }
-    const pool = D.FOES.filter(k => D.UNITS[k].from <= n), W = pool.reduce((s, k) => s + D.UNITS[k].w, 0);
+    const pool = D.FOES.filter(k => D.UNITS[k].from <= n), wt = k => n > D.WIN_NIGHT ? D.LATE[k] : D.UNITS[k].w, W = pool.reduce((s, k) => s + wt(k), 0);
     while (pts >= 1) {
-      let x = this.rnd() * W, k = pool[0]; for (const p of pool) { if ((x -= D.UNITS[p].w) < 0) { k = p; break; } }
+      let x = this.rnd() * W, k = pool[0]; for (const p of pool) { if ((x -= wt(p)) < 0) { k = p; break; } }
       if (D.UNITS[k].cost > pts) k = 'minion';
       w[k] = (w[k] || 0) + 1; pts -= D.UNITS[k].cost;
     }
@@ -271,7 +271,7 @@ export class Game {
   foeStep(u, dt) {
     if (u.wake > 0) { u.wake -= dt; u.state = 'spawn'; return; }
     u.cd -= dt; u.slow -= dt;
-    if (u.sum && (u.sum -= dt) <= 0) { u.sum = u.d.summon; u.state = 'cast'; u.lock = 1; for (let i = 0; i < 2; i++) this.spawn('minion', u.cur, u.x + (i ? .7 : -.7), u.z); this.emit({ t: 'summon', u }); }
+    if (u.sum && (u.sum -= dt) <= 0) { u.sum = u.d.summon; if (this.foes.length > 70) return; u.state = 'cast'; u.lock = 1; for (let i = 0; i < 2; i++) this.spawn('minion', u.cur, u.x + (i ? .7 : -.7), u.z); this.emit({ t: 'summon', u }); }
     if (u.lock > 0) { u.lock -= dt; return; }
     const s = this.near(this.troops, u, Math.max(1, u.d.range));
     if (s) { u.face = Math.atan2(s.x - u.x, s.z - u.z); if (hyp(s.x - u.x, s.z - u.z) > u.d.range) this.go(u, s.x, s.z, u.d.speed, dt); else this.hitWith(u, s, dt); return; }

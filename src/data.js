@@ -117,6 +117,8 @@ export const MOON = { speed: 1.25, gold: 10 };
 export const isMoon = n => n > 5 && n % 5 === 3;
 // Sonsuz modda canavarlar birlikte gelir
 export const bosses = n => n % BOSS_EVERY ? [] : n <= WIN_NIGHT ? [['giant', 'lich', 'king'][n / BOSS_EVERY - 1]] : [['giant', 'lich'], ['lich', 'king'], ['giant', 'lich', 'king']][(n / BOSS_EVERY - 4) % 3];
+// Sonsuz modda kalabalık yerine güçlü düşman ağır basar; yüzlerce iskelet telefonu yorar
+export const LATE = { minion: .6, srogue: 1, swarrior: 3, smage: 1.6, brute: 4 };
 export const SCORE = { night: 100, kill: 5, tile: 4, find: 50, win: 500, retry: .8 };
 // Nişanlar tarayıcıda saklanır. test(g, e): e son olay
 export const BADGES = {
