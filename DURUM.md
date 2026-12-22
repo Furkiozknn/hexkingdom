@@ -13,6 +13,6 @@ Tek `index.html` (4,5 MB), three.js + esbuild. Gündüz ada kur, gece kaleyi sav
 - 13. gecede 254 çizim çağrısı, 336 bin üçgen.
 
 ## Bilinen eksikler
-- Gerçek telefon ve ekran kartında kare hızı ölçülmedi.
+- Gerçek telefonda denenmedi. Intel UHD: 1. gün 56,5 kare/sn (Chrome, 1150x734); son geceler ölçülmedi.
 - Tuş atama yok.
 - Sesler başsız tarayıcıda dinlenemedi.
