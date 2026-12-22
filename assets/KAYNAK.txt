@@ -1,0 +1,7 @@
+3D modeller, dokular ve animasyonlar: Kay Lousberg (KayKit), https://kaylousberg.itch.io/
+Lisans: CC0 1.0 (kamu malı)
+- Medieval Hexagon Pack 1.0  https://kaylousberg.itch.io/kaykit-medieval-hexagon  karolar, binalar, ağaçlar, dağlar
+- Character Pack: Skeletons 1.0  https://kaylousberg.itch.io/kaykit-skeletons  iskeletler, canavarlar, animasyonlar
+- Character Pack: Adventurers 1.0  https://kaylousberg.itch.io/kaykit-adventurers  askerler, köylüler
+- Halloween Bits 1.0  https://kaylousberg.itch.io/halloween-bits  mezarlıklar
+Dosyalar yapımcının GitHub hesabından (github.com/KayKit-Game-Assets) alındı, tools/pack-assets.mjs ile küçültülüp birleştirildi.
