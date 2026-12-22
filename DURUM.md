@@ -3,7 +3,8 @@
 Tek `index.html` (4,5 MB), three.js + esbuild. Gündüz ada kur, gece kaleyi savun, 15 gece dayan.
 
 ## Testler
-- `npm test` (16 test): kart, komşuluk, kayıt, gece, buluntular, günün adası, ikinci şans, v0.2 kaydının açılması.
+- `npm test` (17 test): kart, komşuluk, kayıt, gece, buluntular, günün adası, ikinci şans, v0.2 kaydının açılması.
+- `npm run dokun`: bir oyunu yalnızca gerçek dokunuşlarla oynayan bot (kart, bina, kale, yıldırım, bayrak, armağan, onarım, ikinci şans, sonsuz mod, ana menü ve devam). Son ölçüm: 390x844 Kolay Türkçe 18. güne kadar 406 dokunuş, 844x390 Normal İngilizce 358 dokunuş, sorun yok. Bu bot, kule seçilince çıkan hatayı buldu.
 - `npm run denge`: normal malzemeyle oynayan bot oyuncular. Son ölçüm (40'ar oyun, kazanma):
   - Kolay: acemi %85, orta %98
   - Normal: acemi %28, orta %60, usta %88

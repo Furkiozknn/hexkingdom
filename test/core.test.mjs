@@ -73,3 +73,8 @@ test('v0.2 kaydı açılır ve oynanır', () => {
   const g = new Game({ seed: 8 }), s = JSON.parse(g.save()); for (const k of ['base', 'daily', 'finds', 'found', 'guests', 'closed', 'more', 'retried']) delete s[k];
   const h = Game.load(JSON.stringify({ ...s, bag: [] })); placeAll(h); night(h); assert.equal(h.day, 2); assert.equal(h.hand.length, 3);
 });
+test('çeviri işlevi L hiçbir yerde gölgelenmez', () => {
+  // v0.2'de marks() içindeki yerel bir L değişkeni çeviri işlevini örtüyordu; kule seçilince oyun hata veriyordu.
+  for (const f of ['main.js', 'ui.js']) { const s = fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').replace(/^import .*$/gm, '');
+    assert.equal(s.match(/(?:\b(?:const|let|var)\s|,\s*|\(\s*|\bof\s+|\bin\s+)L\s*(?:=[^=>]|,|\)\s*=>|\sof\b|\sin\b)|\bL\s*=>/g), null, f); }
+});

@@ -48,6 +48,7 @@ Draw three land cards each day, grow your island and place buildings next to the
 - Puan ve 12 nişan. Kolay ve Normal'de bir kez ikinci şans.
 - Yeni müzik: gündüz ut ve kaval, gece davul. Müziğin tamamı oyunun içinde kodla üretilir.
 - Gece pencereler yanar, canavar gelirken kamera ona döner, kale düşerse yıkılır.
+- Düzeltme: kule seçildiğinde uygun yerler her zaman parlıyor ve kule tepeye konabiliyor.
 - Telefon: bildirimler artık başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan kart kalkık kalmıyor.
 
 **Set sail: v0.3**
@@ -56,6 +57,7 @@ Draw three land cards each day, grow your island and place buildings next to the
 - Daily island, score and 12 badges, one second chance on Easy and Normal.
 - New music, all generated in code: oud and flute by day, drums by night.
 - Lit windows at night, a camera cut when a monster arrives, a castle that crumbles when it falls.
+- Fix: valid spots always light up when you pick a tower, and towers can be placed on hills again.
 - Phones: toasts no longer cover titles, help explains touch gestures, tapped cards no longer stay lifted.
 
 ---

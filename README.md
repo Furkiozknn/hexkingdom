@@ -59,12 +59,15 @@ npm run build
 npm test
 ```
 
+`npm run dokun` bir oyunu baştan sona yalnızca dokunuşlarla oynar ve işe yaramayan dokunuşu ya da sayfa hatasını bildirir
+(Chrome gerekir; yolu `CHROME` ortam değişkeniyle verilebilir).
+
 ## Yapı
 
 - `index.html`: derlenmiş oyun (modeller, yazı tipleri ve kod tek dosyada)
 - `src/data.js`: bütün sayılar ve kurallar · `src/sim.js`: oyun mantığı (görüntüden bağımsız)
 - `src/world.js`, `actors.js`, `fx.js`: 3D görüntü · `src/ui.js`, `i18n.js`, `style.css`: arayüz ve diller · `src/audio.js`, `music.js`: kodla üretilen sesler ve müzik
-- `tools/`: derleme, model paketleme ve bot oyuncularla denge ölçümü · `test/`: mantık testleri
+- `tools/`: derleme, model paketleme, bot oyuncularla denge ölçümü ve dokunma denetimi · `test/`: mantık testleri
 - `DURUM.md`: durum
 
 ## Bilinen eksikler
@@ -81,6 +84,7 @@ Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında
   kaval, gece davul), gece ışıkları, canavar gelişinde kamera, kalenin yıkılışı. İlk yıldırımdaki takılma giderildi.
   Telefonda nişan bildirimleri başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan
   kart kalkık kalmıyor.
+  Kule seçilince adada boş tepe varsa çıkan hata giderildi (v0.2'de de vardı): uygun yerler parlıyor, kule tepeye konuyor.
 
 ## Lisans
 

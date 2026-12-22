@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node --test test/core.test.mjs",
-    "denge": "node tools/bot.mjs 16 normal orta"
+    "denge": "node tools/bot.mjs 16 normal orta",
+    "dokun": "node tools/dokun.mjs 390 844 easy tr 18"
   },
   "license": "MIT",
   "type": "module",
