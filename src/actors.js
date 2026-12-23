@@ -32,8 +32,6 @@ export class Actors {
     for (const s of [-1, 1]) for (let i = 0; i < (kind === 'brute' ? 1 : 3); i++) { const c = cone(.17 - i * .045, .5); c.position.set(s * (.55 + i * .2), .55 + i * .27 + i * i * .06, .05); c.rotation.z = -s * (1.05 - i * .42); head.add(c); }
     for (let i = 0; i < 4; i++) { const c = cone(.13, .55 - i * .07); c.position.set(0, .5 - i * .22, -.42); c.rotation.x = -1.15 - i * .1; chest.add(c); }
     if (kind === 'king') for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, c = cone(.1, .42, gold); c.position.set(Math.cos(a) * .5, 1.12, Math.sin(a) * .5); head.add(c); }
-    if (kind === 'brute') return;
-    const l = new THREE.PointLight(EYE[kind], 14, 5, 1.6); l.position.y = 1.4; o.add(l);
   }
   play(v, name, { once, fade = .15, speed = 1 } = {}) {
     if (v.cur === name && !once && v.act) { v.act.timeScale = speed; return; }
@@ -61,8 +59,9 @@ export class Actors {
       v.o.position.set(v.x, this.w.ground(v.x, v.z), v.z); v.mix.update(dt);
     }
   }
+  gloat() { for (const v of this.live.values()) if (v.u.foe) { this.play(v, 'Cheer'); v.busy = 1e9; } }
   update(dt, game) {
-    this.village(dt, game);
+    this.village(dt, game); const B = this.w.bossL; B.intensity = 0;
     for (const u of game.troops) if (!this.live.has(u.id)) this.spawn(u);
     for (const u of game.foes) if (!this.live.has(u.id) && u.hp > 0) this.spawn(u);
     let n = 0; const bar = (x, y, z, f, c) => { if (n >= this.barN) return; this.bd.setXYZW(n, x, y, z, Math.max(0, f)); this.bc.setXYZ(n, ...c); n++; };
@@ -74,7 +73,7 @@ export class Actors {
       if (u.state === 'cast') { if (v.cur !== 'Spellcast_Summon') this.play(v, 'Spellcast_Summon', { once: true }); v.busy = 1; }
       else if ((u.swing || 0) !== v.swing) { v.swing = u.swing; const sp = u.d.boss ? .85 : Math.max(1, .95 / u.d.rate); this.play(v, ATT[u.kind], { once: true, fade: .08, speed: sp }); v.busy = u.d.boss ? 1.3 : Math.min(u.d.rate * .85, .9); }
       else if (v.busy <= 0 && u.state !== 'spawn') { if (u.state === 'walk') this.play(v, u.foe ? (u.d.speed > .9 ? 'Running_A' : 'Walking_D_Skeletons') : 'Running_A', { speed: (u.d.boss ? .55 : u.foe ? 1.15 : 1) * (u.slow > 0 ? .5 : 1) }); else this.play(v, u.foe ? 'Idle_Combat' : 'Idle'); }
-      v.mix.update(dt);
+      v.mix.update(dt); if (u.d.boss && u.hp > 0) { B.position.set(u.x, y + 1.4, u.z); B.color.set(EYE[u.kind]); B.intensity = 16; }
       if (u.slow > 0 && Math.random() < dt * 5) this.fx.puff(u.x, y + .4, u.z, '#aee8ff', 1, .3);
       if (u.hp < u.max && !u.d.boss) bar(u.x, y + v.h + .22, u.z, u.hp / u.max, u.d.boss ? [0, 0, 3] : u.foe ? [1, .42, .3] : [.45, .85, .5]);
     }

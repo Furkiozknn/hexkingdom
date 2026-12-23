@@ -21,9 +21,9 @@ const hex = [
   ...'archeryrange,barracks,blacksmith,castle,church,home_A,home_B,lumbermill,market,mine,tower_A,tower_B,tower_catapult,watermill,windmill,well'.split(',').map(b => `buildings/blue/building_${b}_blue`),
   'buildings/neutral/building_destroyed', 'buildings/neutral/building_grain', 'buildings/neutral/building_dirt', 'buildings/neutral/projectile_catapult',
   ...'cloud_big,cloud_small,hills_A,hills_B,hills_C,hills_A_trees,mountain_A_grass,mountain_B_grass,mountain_C_grass,rock_single_A,rock_single_C,rock_single_E,tree_single_A,tree_single_B,trees_A_large,trees_B_large,trees_A_medium,trees_B_medium,waterlily_A,waterplant_A,waterplant_B'.split(',').map(n => `decoration/nature/${n}`),
-  ...'barrel,crate_A_small,flag_blue,resource_lumber,resource_stone,sack,wheelbarrow,tent,weaponrack,target'.split(',').map(n => `decoration/props/${n}`),
+  ...'barrel,crate_A_small,crate_A_big,crate_open,pallet,flag_blue,flag_yellow,resource_lumber,resource_stone,sack,wheelbarrow,tent,weaponrack,target'.split(',').map(n => `decoration/props/${n}`),
 ];
-const hal = 'crypt,grave_A,grave_B,grave_A_destroyed,gravestone,gravemarker_A,gravemarker_B,tree_dead_medium,tree_dead_small,tree_dead_large,fence_broken,fence_seperate_broken,post_skull,lantern_standing,skull,bone_A,ribcage,shrine_candles'.split(',');
+const hal = 'crypt,grave_A,grave_B,grave_A_destroyed,gravestone,gravemarker_A,gravemarker_B,tree_dead_medium,tree_dead_small,tree_dead_large,fence_broken,fence_seperate_broken,post_skull,lantern_standing,skull,bone_A,ribcage,shrine_candles,pillar'.split(',');
 const weapons = 'Skeleton_Axe,Skeleton_Blade,Skeleton_Shield_Large_A,Skeleton_Shield_Small_A,Skeleton_Staff,Skeleton_Crossbow,Skeleton_Arrow'.split(',');
 
 function strip(doc) {

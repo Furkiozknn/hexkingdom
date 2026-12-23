@@ -13,6 +13,11 @@ Free, one HTML file, three.js, plays in English and Turkish.
 
 Tanıtım videosu (30 sn): [yayin-gorsel/tanitim.mp4](yayin-gorsel/tanitim.mp4)
 
+| | |
+|---|---|
+| ![Gündüz: kartlar, binalar ve denizde bir sal](yayin-gorsel/ekran-1.png) | ![Gece: yıldırım](yayin-gorsel/ekran-3.png) |
+| ![İskelet Kral](yayin-gorsel/ekran-4.png) | ![Puan ekranı](yayin-gorsel/ekran-6.png) |
+
 ## Nasıl oynanır
 
 - **Kartlar:** her gün orman, çayır, tepe, dağ veya nehirden üç kart gelir, üçünü de kıyıya koyabilirsin. Aynı
@@ -24,7 +29,12 @@ Tanıtım videosu (30 sn): [yayin-gorsel/tanitim.mp4](yayin-gorsel/tanitim.mp4)
 - **Büyük canavarlar:** 5, 10 ve 15. gecelerde. 8 ve 13. gecelerde kanlı ay doğar: düşman hızlıdır, ödül büyüktür.
 - **Şafak:** her sabah üç armağandan birini seçersin. Kale üç kez büyütülür, mezarlıklar mühürlenebilir.
 
-Kolay, Normal ve Zor; oyun her sabah kendiliğinden kaydedilir.
+- **Denizde buluntular:** iki günde bir açıkta sürüklenen bir sal, kazazedeler ya da eski bir sunak belirir. Adanı
+  oraya doğru büyütüp üstüne karo koyarsan yükü, iki okçuyu veya fazladan bir armağanı alırsın. Üç gün sonra giderler.
+- **Günün adası:** o gün oynayan herkese aynı kartlar, düşmanlar ve armağanlar gelir; puanını paylaşabilirsin.
+- **İkinci şans:** Kolay ve Normal'de kale düşünce oyunda bir kez o günün sabahına dönebilirsin (puan beşte bir azalır).
+
+Kolay, Normal ve Zor; oyun kendiliğinden kaydedilir. 12 nişan ve 15. geceden sonra canavarların birlikte geldiği sonsuz mod var.
 
 ## Kontroller
 
@@ -49,17 +59,21 @@ npm run build
 npm test
 ```
 
+`npm run dokun` bir oyunu baştan sona yalnızca dokunuşlarla oynar ve işe yaramayan dokunuşu ya da sayfa hatasını bildirir.
+`npm run gezi` geri kalan düğmeleri ve klavye kısayollarını dener (dil, hız, ses, geri al, takas, mühür, günün adası, paylaş).
+İkisi de Chrome ister; yolu `CHROME` ortam değişkeniyle verilebilir.
+
 ## Yapı
 
 - `index.html`: derlenmiş oyun (modeller, yazı tipleri ve kod tek dosyada)
 - `src/data.js`: bütün sayılar ve kurallar · `src/sim.js`: oyun mantığı (görüntüden bağımsız)
-- `src/world.js`, `actors.js`, `fx.js`: 3D görüntü · `src/ui.js`, `i18n.js`, `style.css`: arayüz ve diller · `src/audio.js`: kodla üretilen sesler
-- `tools/`: derleme, model paketleme ve bot oyuncularla denge ölçümü · `test/`: mantık testleri
+- `src/world.js`, `actors.js`, `fx.js`: 3D görüntü · `src/ui.js`, `i18n.js`, `style.css`: arayüz ve diller · `src/audio.js`, `music.js`: kodla üretilen sesler ve müzik
+- `tools/`: derleme, model paketleme, bot oyuncularla denge ölçümü ve dokunma denetimi · `test/`: mantık testleri
 - `DURUM.md`: durum
 
 ## Bilinen eksikler
 
-Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında 1. günde 56 kare/sn ölçüldü, son geceler ölçülmedi.
+Prototip. Gerçek cihazda yalnızca bir tablette (Galaxy Tab A7) ilk gün denendi, gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında 1. günde 56, 13. gecede 43-47 kare/sn ölçüldü.
 
 ## Sürüm
 
@@ -68,6 +82,13 @@ Prototip. Gerçek telefonda denenmedi. Tuş atama yok. Intel UHD ekran kartında
   üç kademeli ses, en iyi skor ve sonucu kopyalama, yatay telefon düzeni, daha az çizim yükü.
 - `v0.2.1`: okçu kulesi, mancınık ya da büyücü kulesi seçilince adada boş tepe varsa oyun hata veriyordu; uygun
   yerler parlamıyor, kule tepeye konamıyordu. Düzeltildi.
+- `v0.3.0`: denizdeki buluntular, günün adası, puan, nişanlar, ikinci şans, kodla üretilen yeni müzik (gündüz 7/8 ut ve
+  kaval, gece davul), gece ışıkları, canavar gelişinde kamera, kalenin yıkılışı. İlk yıldırımdaki takılma giderildi.
+  Telefonda nişan bildirimleri başlıkların üstünü kapatmıyor, yardım ekranı dokunma hareketlerini anlatıyor, dokunulan
+  kart kalkık kalmıyor.
+  Kule seçilince adada boş tepe varsa çıkan hata giderildi (v0.2'de de vardı): uygun yerler parlıyor, kule tepeye konuyor.
+  Bozuk kayıt ya da ayar oyunun açılmasını engellemiyor. Canavar sahnesi sırasında dokunmak yalnızca sahneyi kesiyor.
+  Canavar gecesinde "Kale saldırı altında" uyarısı canavarın adını örtmüyor.
 
 ## Lisans
 

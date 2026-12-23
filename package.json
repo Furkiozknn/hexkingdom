@@ -1,11 +1,13 @@
 {
   "name": "hexkingdom",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Gündüz adanı kur, gece kaleni savun: tarayıcıda 3D ada kurma ve savunma oyunu",
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node --test test/core.test.mjs",
-    "denge": "node tools/bot.mjs 16 normal orta"
+    "denge": "node tools/bot.mjs 16 normal orta",
+    "dokun": "node tools/dokun.mjs 390 844 easy tr 18",
+    "gezi": "node tools/gezi.mjs"
   },
   "license": "MIT",
   "type": "module",

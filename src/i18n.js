@@ -15,9 +15,11 @@ const EN = {
   CATS: { eco: 'Economy', def: 'Towers', army: 'Army' },
   PERKS: { timber: ['Rich woods', 'Woodcutters get +1 wood per forest'], quarry: ['Deep vein', 'Mines get +1 stone per mountain and hill'], tax: ['Merry village', 'Every house gives +1 gold a day'], stock: ['Full larder', '+20 food and +10 gold right now'], haul: ['Caravan', '+14 wood and +12 stone right now'], drill: ['Quick hands', 'Towers shoot 15% faster'], eagle: ['Eagle eye', 'Towers reach half a tile farther'], steel: ['Thick armour', 'Soldiers have 30% more health'], camp: ['Volunteers', 'Room for 2 more soldiers'], mason: ['Master mason', 'Castle +100 health and fully repaired'], storm: ['Storm prayer', 'Lightning 40% stronger, 25% more often'], mire: ['Muddy roads', 'Rivers and forests slow the dead 20% more'] },
   UNITS: { knight: 'Knight', archer: 'Archer', minion: 'Skeleton', srogue: 'Skeleton raider', swarrior: 'Skeleton warrior', smage: 'Skeleton mage', brute: 'Armoured skeleton', giant: 'Bone Giant', lich: 'Grave Lord', king: 'Skeleton King' },
-  DIFF: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
+  DIFF: { easy: ['Easy', 'For your first game. A third fewer foes'], normal: ['Normal', 'Balanced. Expect crowded nights'], hard: ['Hard', 'More foes and no second chance'] },
+  FINDS: { raft: ['Drifting raft', 'Place a tile on it and the cargo is yours'], camp: ['Castaways', 'Connect them and 2 archers guard your castle every night'], altar: ['Old altar', 'Connect it to choose one extra gift'] },
+  BADGES: { first: ['First dawn', 'Survive a night'], giant: ['Giant slayer', 'Fell the Bone Giant'], clean: ['Not a scratch', 'After night 8, finish a night with no castle damage'], storm: ['Thunderstruck', 'Fell 5 skeletons with one lightning'], sea: ['Child of the sea', 'Reach 4 finds in one game'], woods: ['Great forest', 'Grow an unbroken forest of 8 tiles'], map: ['Master mapper', 'Surround 14 tiles in one game'], seal: ['Seal keeper', 'Seal 3 graveyards in one game'], rich: ['Full purse', 'Save up 150 gold'], king: ['Kingslayer', 'Survive 15 nights'], hard: ['Iron crown', 'Survive 15 nights on Hard'], endless: ['Endless night', 'Survive night 20'] },
 };
-const F = { TERRAIN: ['name', 'tip'], BUILD: ['name', 'rule', 'gain'], PERKS: ['name', 'text'], UNITS: ['name'], DIFF: ['name'] }, TR = {};
+const F = { TERRAIN: ['name', 'tip'], BUILD: ['name', 'rule', 'gain'], PERKS: ['name', 'text'], UNITS: ['name'], DIFF: ['name', 'tip'], FINDS: ['name', 'text'], BADGES: ['name', 'text'] }, TR = {};
 for (const t in EN) { TR[t] = {}; for (const k in EN[t]) TR[t][k] = F[t] ? F[t].map(f => D[t][k][f]) : D[t][k]; }
 export function setLang(l) {
   lang = l; const S = l === 'en' ? EN : TR;

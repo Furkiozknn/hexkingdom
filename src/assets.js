@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, deinterleaveGeometry } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 export const A = { models: {}, mats: {}, chars: {}, clips: {}, height: {} };
+// Paketteki iç içe geçmiş köşe verisi bir kez açılır; yoksa her kopyada yeniden açılır ve konsolu doldurur
+const plain = g => { if (Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute)) deinterleaveGeometry(g); };
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
 export async function loadAssets(progress) {
@@ -25,7 +27,7 @@ export async function loadAssets(progress) {
   A.mats.dead = A.mats.hexagons.clone(); A.mats.dead.color.set('#7d6f86');
   A.mats.ruin = A.mats.hexagons.clone(); A.mats.ruin.color.set('#9a8f8a');
   progress(.25);
-  const lib = async (f, mat) => { for (const o of [...(await glb(f)).scene.children]) { o.traverse(c => { if (c.isMesh) { c.material = mat; c.castShadow = c.receiveShadow = true; } }); o.position.set(0, 0, 0); A.models[o.name] = o; } };
+  const lib = async (f, mat) => { for (const o of [...(await glb(f)).scene.children]) { o.traverse(c => { if (c.isMesh) { plain(c.geometry); c.material = mat; c.castShadow = c.receiveShadow = true; } }); o.position.set(0, 0, 0); A.models[o.name] = o; } };
   await lib('world.glb', A.mats.hexagons); progress(.45);
   await lib('grave.glb', A.mats.halloween); await lib('weapons.glb', A.mats.skeleton); progress(.55);
   for (const c of (await glb('anims.glb')).animations) A.clips[c.name] = c;
@@ -56,7 +58,7 @@ function bake(scene, mat, keep, extra) {
   sk.pose(); scene.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(skinned[0].bindMatrixInverse);
   scene.traverse(o => {
-    if (!o.isMesh) return; drop.push(o);
+    if (!o.isMesh) return; drop.push(o); plain(o.geometry);
     if (keep && !keep.test(o.name) && !keep.test(o.parent.name)) return;
     if (o.name.includes('Offhand')) return;
     const g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, o.geometry.attributes[a].clone());

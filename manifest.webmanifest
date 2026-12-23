@@ -1,0 +1,11 @@
+{
+  "name": "Hexkingdom",
+  "short_name": "Hexkingdom",
+  "description": "Gündüz adanı kur, gece kaleni savun.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#2f1a33",
+  "theme_color": "#2f1a33",
+  "icons": [{ "src": "yayin-gorsel/ikon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
