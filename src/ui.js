@@ -90,6 +90,7 @@ export class UI {
     const have = this.app.badges(); this.modal(`<div class="box"><h2>${L('Nişanlar', 'Badges')} <span class="cnt">${have.length}/${Object.keys(D.BADGES).length}</span></h2><div class="bdgs">${Object.entries(D.BADGES).map(([k, b]) => `<div class="${have.includes(k) ? '' : 'no'}">${ico(b.icon)}<b>${b.name}</b><span>${b.text}</span></div>`).join('')}</div><button class="btn" id="ok">${L('Tamam', 'OK')}</button></div>`); $('#ok').onclick = back;
   }
   help(back) {
+    if (!back && document.querySelector('#modal.on .help')) return; // ikinci çağrı duraklatmayı kalıcı yapardı
     const was = this.app.paused; this.app.paused = true;
     const li = L([
       '<b>Gündüz</b> üç arazi kartı çekersin. Üçünü de adanın kıyısına koyabilirsin; benzer arazileri yan yana koymak daha çok malzeme verir.', '<b>Binalar</b> komşularına göre çalışır: oduncu orman, maden dağ, su değirmeni nehir ister. Bir bina seçince uygun yerler ve kazancı adada görünür.',

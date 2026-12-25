@@ -64,7 +64,7 @@ const app = window.hexkingdom = {
     const D = Math.min(w.ctl.maxDistance, Math.max(min, innerHeight * Math.max(2 * R / Math.max(120, c - a), (1.42 * R + 1.5) / Math.max(90, d - b)) / (2 * Math.tan(w.cam.fov * Math.PI / 360))));
     w.ctl.target.set(C.x, 0, C.z); w.cam.position.copy(w.ctl.target).add(new THREE.Vector3(.294, .706, .647).multiplyScalar(D));
   },
-  start(diff, daily) { initAudio(); if (!daily) LS.set('diff', diff); this.use(new Game(daily ? { diff: 'normal', seed: daily.seed, daily: daily.id } : { diff })); LS.set('morning', this.g.save()); this.play(); this.ui.banner(this.ui.when(1), daily ? L(`Günün adası, ${daily.name}`, `Daily island, ${daily.name}`) : L('Kartlarını seç, adanı büyüt', 'Pick your cards, grow your island')); },
+  start(diff, daily) { initAudio(); if (!daily) LS.set('diff', diff); this.use(new Game(daily ? { diff: 'normal', seed: daily.seed, daily: daily.id } : { diff })); if (!daily) LS.set('morning', this.g.save()); this.play(); this.ui.banner(this.ui.when(1), daily ? L(`Günün adası, ${daily.name}`, `Daily island, ${daily.name}`) : L('Kartlarını seç, adanı büyüt', 'Pick your cards, grow your island')); },
   resume(daily) { initAudio(); try { this.use(Game.load(store.get(daily))); } catch { store.set('', daily); return this.start('easy'); } this.play(); },
   /** Yenilince bir kez, o günün sabahına dönülebilir. */
   chance() { const g = this.g; if (g.daily || g.retried || !D.DIFF[g.diff].retry) return null; try { const m = JSON.parse(LS.get('morning')); return m.day === g.day && m.base === g.base ? JSON.stringify({ ...m, retried: true }) : null; } catch { return null; } },
@@ -78,7 +78,7 @@ const app = window.hexkingdom = {
 
   // ── seçim ──
   undo() { if (this.g.undo()) { this.sel = this.tile = this.find = null; this.ghost(null); this.after(); this.save(); sfx('card'); } },
-  bless(k) { this.g.bless(k); this.after(); this.save(); sfx('win'); this.ui.banner(D.PERKS[k].name, D.PERKS[k].text); if (this.g.offer) setTimeout(() => this.ui.bless(true), this.manual ? 0 : 1500); },
+  bless(k) { this.g.bless(k); this.after(); this.save(); sfx('win'); this.ui.banner(D.PERKS[k].name, D.PERKS[k].text); if (this.g.offer) setTimeout(() => { if (!$('#modal').className) this.ui.bless(true); }, this.manual ? 0 : 1500); },
   select(k, v) {
     initAudio(); const g = this.g; if (k === 's') { if (g.phase !== 'night') return; this.sel = this.sel?.v === v ? null : { k, v }; if (this.sel) sfx('card'); this.spells(); return; }
     if (g.phase !== 'day') return; this.tile = this.find = null;
@@ -153,7 +153,7 @@ const app = window.hexkingdom = {
     switch (e.t) {
       case 'tile': { const t = e.tile; w.sync(g, true); setTimeout(() => { fx.burst(t.x, -.3, t.z, '#dff6f2', 16, 2.2, .09); w.shake = .25; }, 260); sfx('tile'); fx.tag(t.x, 1.1, t.z, resTxt(e.res), '', 1.7, .3); break; }
       case 'find': { const f = e.f, n = D.FINDS[f.kind]; w.sync(g, true); setTimeout(() => fx.burst(f.x, .4, f.z, '#ffe08a', 40, 2.6, .07, { glow: 1, grav: 1.5 }), 200); sfx('win'); if (e.res) fx.tag(f.x, 1.9, f.z, resTxt(e.res), 'big', 3, .5);
-        ui.banner(n.name, f.kind === 'raft' ? L('Yükü artık senin', 'The cargo is yours') : f.kind === 'camp' ? L('2 okçu her gece kaleni bekleyecek', '2 archers will guard your castle every night') : L('Sunak bir armağan veriyor', 'The altar grants a gift')); if (f.kind === 'altar') setTimeout(() => { if (this.g === g) ui.bless(true); }, this.manual ? 0 : 1700); break; }
+        ui.banner(n.name, f.kind === 'raft' ? L('Yükü artık senin', 'The cargo is yours') : f.kind === 'camp' ? L('2 okçu her gece kaleni bekleyecek', '2 archers will guard your castle every night') : L('Sunak bir armağan veriyor', 'The altar grants a gift')); if (f.kind === 'altar') setTimeout(() => { if (this.g === g && !$('#modal').className) ui.bless(true); }, this.manual ? 0 : 1700); break; }
       case 'build': w.sync(g, true); fx.puff(e.tile.x, .15, e.tile.z, '#e8d9b8', 14, .7); sfx('build'); break;
       case 'raze': w.sync(g); fx.puff(e.tile.x, .3, e.tile.z, '#a99a92', 14, .6); sfx('boom'); break;
       case 'undo': w.sync(g); break;
@@ -173,7 +173,7 @@ const app = window.hexkingdom = {
       case 'keepHit': w.shake = Math.max(w.shake, .3); fx.burst((Math.random() - .5) * 1.4, .6, (Math.random() - .5) * 1.4, '#b9b3ae', 6, 1.6, .08); sfx('thud'); if (!this.kw || performance.now() - this.kw > 9000) { this.kw = performance.now(); ui.hint(L('Kale saldırı altında', 'The castle is under attack'), true); } break;
       case 'tileHit': fx.burst(e.tile.x, .5, e.tile.z, '#a9805a', 4, 1.4, .06); sfx('thud'); break;
       case 'ruin': w.sync(g); fx.burst(e.tile.x, .5, e.tile.z, '#8a6a4e', 26, 2.8, .12); fx.puff(e.tile.x, .3, e.tile.z, '#8d8390', 12, .6); sfx('boom'); w.shake = .6; fx.tag(e.tile.x, 1.4, e.tile.z, D.BUILD[e.tile.b.type].name + L(' yıkıldı', ' destroyed'), 'big', 2.2); break;
-      case 'dawn': this.record(e.survived); this.actors.clear(true); this.flagO?.removeFromParent(); this.sel = null; this.spells(); document.body.className = ''; this.boss = null; $('#bossbar').hidden = true; w.setNight(false); setMood(false); w.sync(g, true); sfx('dawn'); LS.set('morning', g.save());
+      case 'dawn': this.record(e.survived); this.actors.clear(true); this.flagO?.removeFromParent(); this.sel = null; this.spells(); document.body.className = ''; this.boss = null; $('#bossbar').hidden = true; w.setNight(false); setMood(false); w.sync(g, true); sfx('dawn'); if (!g.daily) LS.set('morning', g.save()); // günün adası asıl oyunun sabahını ezmesin
         e.got.forEach(({ tile, res }, i) => { fx.tag(tile.x, 1.5, tile.z, resTxt(res), '', 2.1, .5 + i * .09); }); setTimeout(() => sfx('coin'), 700);
         if (e.grave) { fx.puff(e.grave.x, .3, e.grave.z, '#6b4a86', 16, .7); fx.tag(e.grave.x, 1.6, e.grave.z, L('Yeni mezarlık', 'New graveyard'), 'big', 3.4, 1.2); }
         if (e.gone.length) fx.tag(e.gone[0].x, 1.2, e.gone[0].z, L('Uzaklaştı', 'Gone'), '', 2.6, .8);
