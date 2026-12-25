@@ -1,0 +1,23 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Paketler
+        run: npm ci
+      - name: Çekirdek testleri
+        run: npm test
+      - name: Açılış testi
+        run: node test/acilis.test.mjs
