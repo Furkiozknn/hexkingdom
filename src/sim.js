@@ -95,7 +95,7 @@ export class Game {
     for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) { const o = { q, r }; if (dist(o, O) > far || this.at(q, r)) continue; if (Math.min(...T.map(t => dist(t, o))) === gap && this.finds.every(f => dist(f, o) > 2) && this.around(o).every(a => a?.type !== 'grave')) S.push(o); }
     if (!S.length) return null; const f = { ...this.pick(S), kind, day: this.day, left: D.FIND.life }; Object.assign(f, toWorld(f.q, f.r)); this.finds.push(f); return f;
   }
-  offers(tag) { this.reseed(tag, this.day); return this.shuffle(Object.keys(D.PERKS).filter(k => this.perk(k) < 3)).slice(0, 3); }
+  offers(tag) { this.reseed(tag, this.day); const o = this.shuffle(Object.keys(D.PERKS).filter(k => this.perk(k) < 3)).slice(0, 3); return o.length ? o : null; }
   score() { const S = D.SCORE; return Math.round(((this.day - 1) * S.night + this.kills * S.kill + this.tiles.size * S.tile + this.found * S.find + (this.won ? S.win : 0)) * D.DIFF[this.diff].score * (this.retried ? S.retry : 1)); }
   gain(r, m = 1) { for (const k in r) this.res[k] += m * r[k]; }
   mark() { this.past.push(this.save()); if (this.past.length > 30) this.past.shift(); }
@@ -376,7 +376,7 @@ export class Game {
     for (const t of this.tiles.values()) if (t.b || t.type === 'keep') { const p = this.prod(t); if (Object.values(p).some(Boolean)) { this.gain(p); got.push({ tile: t, res: p }); } if (t.b && !t.b.ruin) t.b.hp = t.b.max; }
     if (D.isMoon(survived)) this.gain({ gold: D.MOON.gold });
     this.keepHp = Math.min(this.keepMax(), this.keepHp + Math.round(this.keepMax() * (.12 + .06 * this.alive('church').length)));
-    this.offer = this.offers('armağan'); if (!this.offer.length) this.offer = null;
+    this.offer = this.offers('armağan');
     this.draw(); let grave = null, find = null; for (const f of this.finds) f.left--;
     const gone = this.finds.filter(f => f.left <= 0); this.finds = this.finds.filter(f => f.left > 0);
     if (this.day % 3 === 0 && this.graves().length < 7) grave = this.addGrave();
